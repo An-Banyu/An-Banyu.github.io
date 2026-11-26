@@ -6,6 +6,15 @@
   // first-level `/_AMapService` path.
   const AMAP_SERVICE_HOST = 'https://blogadmin.anbanyu.cn/_AMapService';
   const AMAP_SCRIPT_URL = 'https://webapi.amap.com/maps?v=2.0';
+  const AMAP_KEY_CACHE_KEY = 'photography:amap-key:v1';
+  const AMAP_KEY_TTL_MS = 24 * 60 * 60 * 1000;
+  const AMAP_KEY_REFRESH_MS = 6 * 60 * 60 * 1000;
+  const AMAP_KEY_TIMEOUT_MS = 8000;
+  const AMAP_KEY_RETRY_DELAY_MS = 500;
+  const AMAP_SCRIPT_TIMEOUT_MS = 12000;
+  const AMAP_RENDER_TIMEOUT_MS = 8000;
+  const OSM_TILE_TIMEOUT_MS = 3500;
+  const OSM_TILE_ERROR_SWITCH_MS = 1200;
 
   function readData() {
     const node = document.getElementById('photography-data');
@@ -28,7 +37,17 @@
     return typeof value === 'string' && value.trim() ? value.trim() : fallback;
   }
 
-  function renderPopup(item) {
+  function itemCategory(item) {
+    return item && item.category === 'people' ? 'people' : 'world';
+  }
+
+  function subpageUrl(data, category) {
+    const subpages = data && data.subpages && typeof data.subpages === 'object' ? data.subpages : {};
+    if (category === 'people') return text(subpages.people, '/photography/people/');
+    return text(subpages.world, '/photography/');
+  }
+
+  function renderPopup(item, data) {
     const wrapper = document.createElement('div');
     wrapper.className = 'photography-marker-popup';
     const title = document.createElement('div');
@@ -41,8 +60,9 @@
       locationNode.textContent = location;
       wrapper.appendChild(locationNode);
     }
+    const photoId = String(item.id || '');
     const card = Array.from(document.querySelectorAll('.photography-card[data-photo-id]'))
-      .find(candidate => candidate.dataset.photoId === String(item.id || ''));
+      .find(candidate => candidate.dataset.photoId === photoId);
     if (card) {
       const link = document.createElement('a');
       link.href = `#${card.id || ''}`;
@@ -52,6 +72,13 @@
         card.scrollIntoView({ behavior: 'smooth', block: 'center' });
         card.focus({ preventScroll: true });
       });
+      wrapper.appendChild(link);
+    } else if (photoId) {
+      const category = itemCategory(item);
+      const label = category === 'people' ? '阅人寰' : '观世界';
+      const link = document.createElement('a');
+      link.href = `${subpageUrl(data, category)}#photography-${encodeURIComponent(photoId)}`;
+      link.textContent = `前往「${label}」查看`;
       wrapper.appendChild(link);
     }
     return wrapper;
@@ -137,20 +164,52 @@
   }
 
   function mapItems(data) {
-    return (Array.isArray(data.items) ? data.items : []).filter(item => {
+    const source = Array.isArray(data.mapItems)
+      ? data.mapItems
+      : (Array.isArray(data.items) ? data.items : []);
+    return source.filter(item => {
       if (!item || typeof item !== 'object') return false;
       return numberInRange(item.lat, -90, 90) !== null && numberInRange(item.lng, -180, 180) !== null;
     });
   }
 
+  let activeOpenMarker = null;
+
   function attachCardActions(openMarker) {
+    activeOpenMarker = openMarker;
     document.querySelectorAll('.photography-card[data-photo-id]').forEach(card => {
+      if (card.dataset.mapClickBound === 'true') return;
+      card.dataset.mapClickBound = 'true';
       card.addEventListener('click', event => {
         if (event.target.closest('a')) return;
-        const marker = openMarker(card.dataset.photoId);
+        const marker = typeof activeOpenMarker === 'function' ? activeOpenMarker(card.dataset.photoId) : null;
         if (marker) marker();
       });
     });
+  }
+
+  function focusHashCard(openMarker) {
+    const rawHash = window.location.hash || '';
+    if (!rawHash.startsWith('#photography-')) return;
+    let photoId = '';
+    try {
+      photoId = decodeURIComponent(rawHash.slice('#photography-'.length));
+    } catch {
+      return;
+    }
+    if (!photoId) return;
+    const card = Array.from(document.querySelectorAll('.photography-card[data-photo-id]'))
+      .find(candidate => candidate.dataset.photoId === photoId);
+    if (card) {
+      window.requestAnimationFrame(() => {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.focus({ preventScroll: true });
+      });
+    }
+    if (typeof openMarker === 'function') {
+      const marker = openMarker(photoId);
+      if (marker) marker();
+    }
   }
 
   function guardMapWheel(container) {
@@ -227,19 +286,81 @@
     update();
   }
 
-  function withTimeout(promise, timeout = 7000) {
-    return Promise.race([
-      promise,
-      new Promise((_, reject) => window.setTimeout(() => reject(new Error('timeout')), timeout)),
-    ]);
+  function sleep(ms) {
+    return new Promise(resolve => window.setTimeout(resolve, ms));
   }
 
-  async function readAmapKey() {
-    const response = await withTimeout(fetch(AMAP_CONFIG_URL, { credentials: 'omit', cache: 'no-store' }), 5000);
-    if (!response.ok) throw new Error(`amap_config_${response.status}`);
-    const data = await response.json();
-    if (!data || data.ok !== true || typeof data.key !== 'string' || !data.key.trim()) throw new Error('amap_key_missing');
-    return data.key.trim();
+  function readCachedAmapKey() {
+    try {
+      const raw = window.localStorage.getItem(AMAP_KEY_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.key !== 'string' || !parsed.key.trim()) return null;
+      const age = Date.now() - Number(parsed.savedAt || 0);
+      if (!Number.isFinite(age) || age < 0 || age > AMAP_KEY_TTL_MS) {
+        window.localStorage.removeItem(AMAP_KEY_CACHE_KEY);
+        return null;
+      }
+      return { key: parsed.key.trim(), stale: age > AMAP_KEY_REFRESH_MS };
+    } catch {
+      return null;
+    }
+  }
+
+  function writeCachedAmapKey(key) {
+    try {
+      window.localStorage.setItem(AMAP_KEY_CACHE_KEY, JSON.stringify({ key, savedAt: Date.now() }));
+    } catch {
+      // Ignore storage quota or privacy mode errors.
+    }
+  }
+
+  function clearCachedAmapKey() {
+    try {
+      window.localStorage.removeItem(AMAP_KEY_CACHE_KEY);
+    } catch {
+      // Ignore storage errors.
+    }
+  }
+
+  async function fetchAmapKeyOnce() {
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? window.setTimeout(() => controller.abort(), AMAP_KEY_TIMEOUT_MS) : null;
+    try {
+      const response = await fetch(AMAP_CONFIG_URL, {
+        credentials: 'omit',
+        cache: 'no-store',
+        ...(controller ? { signal: controller.signal } : {}),
+      });
+      if (!response.ok) throw new Error(`amap_config_${response.status}`);
+      const data = await response.json();
+      if (!data || data.ok !== true || typeof data.key !== 'string' || !data.key.trim()) throw new Error('amap_key_missing');
+      const key = data.key.trim();
+      writeCachedAmapKey(key);
+      return key;
+    } finally {
+      if (timer !== null) window.clearTimeout(timer);
+    }
+  }
+
+  async function readAmapKey({ bypassCache = false } = {}) {
+    if (!bypassCache) {
+      const cached = readCachedAmapKey();
+      if (cached) {
+        if (cached.stale) fetchAmapKeyOnce().catch(() => {});
+        return { key: cached.key, fromCache: true };
+      }
+    }
+    let lastError;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        return { key: await fetchAmapKeyOnce(), fromCache: false };
+      } catch (error) {
+        lastError = error;
+        if (attempt === 0) await sleep(AMAP_KEY_RETRY_DELAY_MS);
+      }
+    }
+    throw lastError;
   }
 
   function loadAmapScript(key) {
@@ -262,7 +383,7 @@
       script.src = `${AMAP_SCRIPT_URL}&key=${encodeURIComponent(key)}&callback=${encodeURIComponent(callbackName)}`;
       script.onerror = () => finish(new Error('amap_script_failed'));
       document.head.appendChild(script);
-      const timer = window.setTimeout(() => finish(new Error('amap_script_timeout')), 9000);
+      const timer = window.setTimeout(() => finish(new Error('amap_script_timeout')), AMAP_SCRIPT_TIMEOUT_MS);
     });
   }
 
@@ -273,14 +394,14 @@
       const point = toAmapPoint(Number(item.lat), Number(item.lng));
       const marker = new amap.Marker({ position: point, title: text(item.title, '未命名作品') });
       marker.setMap(map);
-      const infoWindow = new amap.InfoWindow({ content: renderPopup(item), offset: new amap.Pixel(0, -28), closeWhenClickMap: true });
+      const infoWindow = new amap.InfoWindow({ content: renderPopup(item, data), offset: new amap.Pixel(0, -28), closeWhenClickMap: true });
       marker.on('click', () => infoWindow.open(map, marker.getPosition()));
       if (item.id !== undefined && item.id !== null) {
         markers.set(String(item.id), marker);
         windows.set(String(item.id), infoWindow);
       }
     });
-    attachCardActions(photoId => {
+    const openMarker = photoId => {
       const marker = markers.get(photoId);
       if (!marker) return null;
       return () => {
@@ -288,13 +409,23 @@
         map.setZoomAndCenter(Math.max(map.getZoom(), 8), [point.lng, point.lat]);
         windows.get(photoId)?.open(map, point);
       };
-    });
+    };
+    attachCardActions(openMarker);
+    focusHashCard(openMarker);
     return markers;
   }
 
   async function initAmap(container, data) {
-    const key = await readAmapKey();
-    const amap = await loadAmapScript(key);
+    let { key, fromCache } = await readAmapKey();
+    let amap;
+    try {
+      amap = await loadAmapScript(key);
+    } catch (error) {
+      if (!fromCache) throw error;
+      clearCachedAmapKey();
+      ({ key } = await readAmapKey({ bypassCache: true }));
+      amap = await loadAmapScript(key);
+    }
     const settings = mapSettings(data);
     const center = toAmapPoint(settings.latitude, settings.longitude);
     const map = new amap.Map(container, {
@@ -314,6 +445,28 @@
     window.requestAnimationFrame(() => map.resize());
     window.setTimeout(() => map.resize(), 250);
     window.__photographyMap = map;
+
+    // Watchdog: if AMap JS loaded but tiles/rendering stall (e.g. overseas or
+    // restricted network), tear down AMap and fall back to Leaflet + OSM.
+    if (typeof map.on === 'function') {
+      let completed = false;
+      const watchdog = window.setTimeout(() => {
+        if (completed || container.dataset.mapProvider !== 'amap') return;
+        console.warn('[photography] AMap render timed out, falling back to OSM');
+        try {
+          if (typeof map.destroy === 'function') map.destroy();
+        } catch {
+          // Ignore teardown errors before fallback.
+        }
+        delete container.dataset.initialized;
+        delete container.dataset.mapProvider;
+        initLeaflet(container, data);
+      }, AMAP_RENDER_TIMEOUT_MS);
+      map.on('complete', () => {
+        completed = true;
+        window.clearTimeout(watchdog);
+      });
+    }
     return map;
   }
 
@@ -351,29 +504,31 @@
         tileSourceTimer = window.setTimeout(() => {
           tileSourceTimer = null;
           mountTileSource(index + 1);
-        }, 1800);
+        }, OSM_TILE_ERROR_SWITCH_MS);
       });
       activeTileLayer = layer.addTo(map);
       tileSourceTimer = window.setTimeout(() => {
         tileSourceTimer = null;
         if (!loadedTile && tileSourceIndex === index) mountTileSource(index + 1);
-      }, 4500);
+      }, OSM_TILE_TIMEOUT_MS);
     };
     mountTileSource(0);
     const markers = new Map();
     mapItems(data).forEach(item => {
       const marker = window.L.marker([Number(item.lat), Number(item.lng)]).addTo(map);
-      marker.bindPopup(renderPopup(item));
+      marker.bindPopup(renderPopup(item, data));
       if (item.id !== undefined && item.id !== null) markers.set(String(item.id), marker);
     });
-    attachCardActions(photoId => {
+    const openMarker = photoId => {
       const marker = markers.get(photoId);
       if (!marker) return null;
       return () => {
         map.setView(marker.getLatLng(), Math.max(map.getZoom(), 8));
         marker.openPopup();
       };
-    });
+    };
+    attachCardActions(openMarker);
+    focusHashCard(openMarker);
     container.dataset.initialized = 'true';
     container.dataset.mapProvider = 'osm';
     window.requestAnimationFrame(() => map.invalidateSize({ pan: false }));
@@ -402,6 +557,3 @@
   document.addEventListener('DOMContentLoaded', initPhotography);
   document.addEventListener('pjax:complete', initPhotography);
 })();
-
-
-
