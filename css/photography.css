@@ -85,7 +85,7 @@
   position: absolute;
   top: auto;
   right: .55rem;
-  bottom: 2.1rem;
+  bottom: .55rem;
   left: auto;
   z-index: 1001;
   display: grid;
@@ -103,11 +103,14 @@
   line-height: 1;
 }
 
-/* Keep AMap's required copyright notice visible in the map's lower-right corner. */
-#photography-map .amap-copyright {
-  right: .55rem !important;
-  bottom: .35rem !important;
-  left: auto !important;
+/* Hide map provider copyright and logo overlays inside the photography map. */
+#photography-map .amap-copyright,
+#photography-map .amap-logo,
+#photography-map .leaflet-control-attribution {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 .photography-map-fullscreen:hover,

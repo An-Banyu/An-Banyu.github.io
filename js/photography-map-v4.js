@@ -326,7 +326,7 @@
     container.replaceChildren();
     ensureFullscreenButton(container);
     const settings = mapSettings(data);
-    const map = window.L.map(container, { scrollWheelZoom: true }).setView([settings.latitude, settings.longitude], settings.zoom);
+    const map = window.L.map(container, { scrollWheelZoom: true, attributionControl: false }).setView([settings.latitude, settings.longitude], settings.zoom);
     let activeTileLayer = null;
     let tileSourceIndex = -1;
     let tileSourceTimer = null;
