@@ -6,15 +6,21 @@
   // first-level `/_AMapService` path.
   const AMAP_SERVICE_HOST = 'https://blogadmin.anbanyu.cn/_AMapService';
   const AMAP_SCRIPT_URL = 'https://webapi.amap.com/maps?v=2.0';
+  const AMAP_INIT_URL = 'https://jsapi.amap.com/web/init';
   const AMAP_KEY_CACHE_KEY = 'photography:amap-key:v1';
   const AMAP_KEY_TTL_MS = 24 * 60 * 60 * 1000;
   const AMAP_KEY_REFRESH_MS = 6 * 60 * 60 * 1000;
   const AMAP_KEY_TIMEOUT_MS = 8000;
   const AMAP_KEY_RETRY_DELAY_MS = 500;
+  const AMAP_INIT_PROBE_TIMEOUT_MS = 4000;
   const AMAP_SCRIPT_TIMEOUT_MS = 12000;
   const AMAP_RENDER_TIMEOUT_MS = 8000;
+  const AMAP_TILE_ERROR_FALLBACK_MS = 1800;
   const OSM_TILE_TIMEOUT_MS = 3500;
   const OSM_TILE_ERROR_SWITCH_MS = 1200;
+  const LEAFLET_BACKUP_CSS_URL = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
+  const LEAFLET_BACKUP_JS_URL = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+  const LEAFLET_LOAD_TIMEOUT_MS = 8000;
 
   function readData() {
     const node = document.getElementById('photography-data');
@@ -87,6 +93,7 @@
   const tileSources = [
     {
       url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      crs: 'wgs84',
       options: {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">OpenStreetMap</a> contributors',
         maxZoom: 19,
@@ -94,14 +101,8 @@
       },
     },
     {
-      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      options: {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">OpenStreetMap</a> contributors',
-        maxZoom: 19,
-      },
-    },
-    {
       url: 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+      crs: 'wgs84',
       options: {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">OpenStreetMap</a> contributors',
         maxZoom: 20,
@@ -109,10 +110,28 @@
       },
     },
     {
+      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      crs: 'wgs84',
+      options: {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+        maxZoom: 19,
+      },
+    },
+    {
       url: 'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
+      crs: 'wgs84',
       options: {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">OpenStreetMap</a> contributors',
         maxZoom: 18,
+      },
+    },
+    {
+      url: 'https://wprd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&style=7&x={x}&y={y}&z={z}',
+      crs: 'gcj02',
+      options: {
+        attribution: '&copy; AutoNavi',
+        maxZoom: 18,
+        subdomains: '1234',
       },
     },
   ];
@@ -257,6 +276,10 @@
 
   function ensureFullscreenButton(container) {
     if (container.querySelector('.photography-map-fullscreen')) return;
+    if (typeof container.__fullscreenCleanup === 'function') {
+      container.__fullscreenCleanup();
+      container.__fullscreenCleanup = null;
+    }
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'photography-map-fullscreen';
@@ -282,6 +305,7 @@
       }
     });
     document.addEventListener('fullscreenchange', update);
+    container.__fullscreenCleanup = () => document.removeEventListener('fullscreenchange', update);
     container.appendChild(button);
     update();
   }
@@ -363,6 +387,89 @@
     throw lastError;
   }
 
+  async function probeAmapInit(key) {
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? window.setTimeout(() => controller.abort(), AMAP_INIT_PROBE_TIMEOUT_MS) : null;
+    try {
+      // AMap JSAPI v2.0 requires `jsapi.amap.com/web/init` to resolve its
+      // vector tile/style manifest before fetching any base-map tiles. Under
+      // proxy or overseas networks where `jsapi.amap.com` closes TLS, AMap
+      // still mounts markers over a blank canvas and emits `complete`.
+      // Probing `/web/init` first lets us fall back immediately without
+      // downloading the 1 MB SDK or leaving a blank map.
+      const response = await fetch(`${AMAP_INIT_URL}?key=${encodeURIComponent(key)}`, {
+        credentials: 'omit',
+        cache: 'no-store',
+        ...(controller ? { signal: controller.signal } : {}),
+      });
+      if (!response.ok) {
+        const error = new Error(`amap_init_http_${response.status}`);
+        error.code = 'amap_init_unreachable';
+        throw error;
+      }
+      const payload = await response.json();
+      if (payload && payload.status === '0') {
+        const error = new Error(`amap_init_${payload.info || payload.infocode || 'invalid_key'}`);
+        error.code = 'amap_init_invalid_key';
+        throw error;
+      }
+      if (!payload || typeof payload.tile !== 'string' || !payload.tile.trim() || typeof payload.style !== 'string' || !payload.style.trim()) {
+        const error = new Error('amap_init_manifest_invalid');
+        error.code = 'amap_init_unreachable';
+        throw error;
+      }
+      return payload;
+    } catch (error) {
+      if (error && (error.code === 'amap_init_invalid_key' || error.code === 'amap_init_unreachable')) throw error;
+      const wrapped = new Error('amap_init_unreachable');
+      wrapped.code = 'amap_init_unreachable';
+      throw wrapped;
+    } finally {
+      if (timer !== null) window.clearTimeout(timer);
+    }
+  }
+
+  function hasAmapBaseMapConfig(amap) {
+    try {
+      const cfg = amap && typeof amap.getConfig === 'function' ? amap.getConfig() : null;
+      return Boolean(
+        cfg
+        && typeof cfg.tileVersion === 'string' && cfg.tileVersion.trim()
+        && typeof cfg.styleVersion === 'string' && cfg.styleVersion.trim()
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  function ensureLeafletLoaded() {
+    if (window.L && typeof window.L.map === 'function') return Promise.resolve(window.L);
+    if (!document.querySelector('link[href*="leaflet@1.9.4/dist/leaflet.css"]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = LEAFLET_BACKUP_CSS_URL;
+      link.crossOrigin = '';
+      document.head.appendChild(link);
+    }
+    return new Promise(resolve => {
+      const script = document.createElement('script');
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        resolve(window.L && typeof window.L.map === 'function' ? window.L : null);
+      };
+      script.async = true;
+      script.crossOrigin = '';
+      script.src = LEAFLET_BACKUP_JS_URL;
+      script.onload = finish;
+      script.onerror = finish;
+      document.head.appendChild(script);
+      const timer = window.setTimeout(finish, LEAFLET_LOAD_TIMEOUT_MS);
+    });
+  }
+
   function loadAmapScript(key) {
     if (window.AMap && typeof window.AMap.Map === 'function') return Promise.resolve(window.AMap);
     window._AMapSecurityConfig = { serviceHost: AMAP_SERVICE_HOST };
@@ -417,6 +524,18 @@
 
   async function initAmap(container, data) {
     let { key, fromCache } = await readAmapKey();
+    try {
+      await probeAmapInit(key);
+    } catch (error) {
+      if (error && error.code === 'amap_init_invalid_key' && fromCache) {
+        clearCachedAmapKey();
+        ({ key } = await readAmapKey({ bypassCache: true }));
+        fromCache = false;
+        await probeAmapInit(key);
+      } else {
+        throw error;
+      }
+    }
     let amap;
     try {
       amap = await loadAmapScript(key);
@@ -424,6 +543,7 @@
       if (!fromCache) throw error;
       clearCachedAmapKey();
       ({ key } = await readAmapKey({ bypassCache: true }));
+      await probeAmapInit(key);
       amap = await loadAmapScript(key);
     }
     const settings = mapSettings(data);
@@ -446,40 +566,115 @@
     window.setTimeout(() => map.resize(), 250);
     window.__photographyMap = map;
 
-    // Watchdog: if AMap JS loaded but tiles/rendering stall (e.g. overseas or
-    // restricted network), tear down AMap and fall back to Leaflet + OSM.
+    // Watchdog: AMap v2.0 emits `complete` before vector tiles finish loading
+    // (even when tile auth fails and leaves a blank canvas). In WebGL mode,
+    // wait for `firstPaint` (emitted only after tiles actually render) and
+    // react promptly to `TileDecodeError`.
     if (typeof map.on === 'function') {
-      let completed = false;
-      const watchdog = window.setTimeout(() => {
-        if (completed || container.dataset.mapProvider !== 'amap') return;
-        console.warn('[photography] AMap render timed out, falling back to OSM');
+      let painted = false;
+      let completeFired = false;
+      let fallenBack = false;
+      let tileErrorTimer = null;
+      const cancelTimers = () => {
+        window.clearTimeout(watchdog);
+        if (tileErrorTimer !== null) {
+          window.clearTimeout(tileErrorTimer);
+          tileErrorTimer = null;
+        }
+      };
+      const markPainted = () => {
+        if (painted || fallenBack) return;
+        painted = true;
+        cancelTimers();
+      };
+      const fallbackToLeaflet = reason => {
+        if (painted || fallenBack || container.dataset.mapProvider !== 'amap') return;
+        fallenBack = true;
+        cancelTimers();
+        console.warn(`[photography] AMap base map failed (${reason}), falling back to Leaflet`);
         try {
           if (typeof map.destroy === 'function') map.destroy();
         } catch {
           // Ignore teardown errors before fallback.
         }
+        container.classList.remove('amap-container');
         delete container.dataset.initialized;
         delete container.dataset.mapProvider;
-        initLeaflet(container, data);
+        void initLeaflet(container, data);
+      };
+      const watchdog = window.setTimeout(() => {
+        if (completeFired && map.baseRender === 'd' && hasAmapBaseMapConfig(amap)) {
+          markPainted();
+          return;
+        }
+        fallbackToLeaflet('render_timeout');
       }, AMAP_RENDER_TIMEOUT_MS);
+      map.on('firstPaint', () => {
+        if (hasAmapBaseMapConfig(amap)) markPainted();
+      });
       map.on('complete', () => {
-        completed = true;
-        window.clearTimeout(watchdog);
+        completeFired = true;
+        if (map.baseRender === 'd' && hasAmapBaseMapConfig(amap)) {
+          markPainted();
+        }
+      });
+      map.on('TileDecodeError', () => {
+        if (painted || fallenBack || tileErrorTimer !== null) return;
+        tileErrorTimer = window.setTimeout(() => {
+          tileErrorTimer = null;
+          fallbackToLeaflet('tile_decode_error');
+        }, AMAP_TILE_ERROR_FALLBACK_MS);
       });
     }
     return map;
   }
 
-  function initLeaflet(container, data) {
-    if (!window.L || typeof window.L.map !== 'function') {
-      const fallback = container.querySelector('.photography-map-fallback');
-      if (fallback) fallback.textContent = '地图暂时无法加载，作品列表仍可正常浏览。';
+  function toLeafletCoords(lat, lng, crs) {
+    if (crs === 'gcj02') {
+      const [gcjLng, gcjLat] = toAmapPoint(lat, lng);
+      return [gcjLat, gcjLng];
+    }
+    return [lat, lng];
+  }
+
+  async function initLeaflet(container, data) {
+    const L = await ensureLeafletLoaded();
+    if (container.dataset.initialized === 'true') return window.__photographyMap || null;
+    if (!L || typeof L.map !== 'function') {
+      let fallback = container.querySelector('.photography-map-fallback');
+      if (!fallback) {
+        fallback = document.createElement('p');
+        fallback.className = 'photography-map-fallback';
+        container.replaceChildren(fallback);
+      }
+      fallback.textContent = '地图暂时无法加载，作品列表仍可正常浏览。';
       return null;
     }
+    container.classList.remove('amap-container');
     container.replaceChildren();
     ensureFullscreenButton(container);
     const settings = mapSettings(data);
-    const map = window.L.map(container, { scrollWheelZoom: true, attributionControl: false }).setView([settings.latitude, settings.longitude], settings.zoom);
+    const map = L.map(container, { scrollWheelZoom: true, attributionControl: false }).setView([settings.latitude, settings.longitude], settings.zoom);
+    const markers = new Map();
+    const markerEntries = [];
+    mapItems(data).forEach(item => {
+      const lat = Number(item.lat);
+      const lng = Number(item.lng);
+      const marker = L.marker([lat, lng]).addTo(map);
+      marker.bindPopup(renderPopup(item, data));
+      markerEntries.push({ marker, lat, lng });
+      if (item.id !== undefined && item.id !== null) markers.set(String(item.id), marker);
+    });
+    let activeCrs = 'wgs84';
+    const syncCoordinates = nextCrs => {
+      const targetCrs = nextCrs === 'gcj02' ? 'gcj02' : 'wgs84';
+      if (targetCrs === activeCrs) return;
+      activeCrs = targetCrs;
+      markerEntries.forEach(entry => {
+        entry.marker.setLatLng(toLeafletCoords(entry.lat, entry.lng, activeCrs));
+      });
+      map.setView(toLeafletCoords(settings.latitude, settings.longitude, activeCrs), map.getZoom(), { animate: false });
+    };
     let activeTileLayer = null;
     let tileSourceIndex = -1;
     let tileSourceTimer = null;
@@ -489,8 +684,9 @@
       if (tileSourceTimer) window.clearTimeout(tileSourceTimer);
       if (activeTileLayer) map.removeLayer(activeTileLayer);
       tileSourceIndex = index;
+      syncCoordinates(source.crs);
       let loadedTile = false;
-      const layer = window.L.tileLayer(source.url, source.options);
+      const layer = L.tileLayer(source.url, source.options);
       layer.on('tileload', () => {
         loadedTile = true;
         if (tileSourceTimer) {
@@ -513,12 +709,6 @@
       }, OSM_TILE_TIMEOUT_MS);
     };
     mountTileSource(0);
-    const markers = new Map();
-    mapItems(data).forEach(item => {
-      const marker = window.L.marker([Number(item.lat), Number(item.lng)]).addTo(map);
-      marker.bindPopup(renderPopup(item, data));
-      if (item.id !== undefined && item.id !== null) markers.set(String(item.id), marker);
-    });
     const openMarker = photoId => {
       const marker = markers.get(photoId);
       if (!marker) return null;
@@ -551,7 +741,7 @@
     } catch (error) {
       console.warn('[photography] AMap unavailable, using OSM fallback', error);
     }
-    initLeaflet(container, data);
+    await initLeaflet(container, data);
   }
 
   document.addEventListener('DOMContentLoaded', initPhotography);
