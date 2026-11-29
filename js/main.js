@@ -560,17 +560,35 @@ document.addEventListener('DOMContentLoaded', function () {
 
       newEle.addEventListener('click', clickFn)
     },
-    darkmode: () => { // switch between light and dark mode
-      const willChangeMode = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
-      if (willChangeMode === 'dark') {
-        activateDarkMode()
-        GLOBAL_CONFIG.Snackbar !== undefined && btf.snackbarShow(GLOBAL_CONFIG.Snackbar.day_to_night)
-      } else {
-        activateLightMode()
-        GLOBAL_CONFIG.Snackbar !== undefined && btf.snackbarShow(GLOBAL_CONFIG.Snackbar.night_to_day)
+    darkmode: (_item, event) => { // switch between light and dark mode
+      const currentMode = (typeof window.getPendingThemeMode === 'function' && window.getPendingThemeMode()) ||
+        (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light')
+      const willChangeMode = currentMode === 'dark' ? 'light' : 'dark'
+      const applyTheme = () => {
+        if (willChangeMode === 'dark') {
+          activateDarkMode()
+        } else {
+          activateLightMode()
+        }
+        saveToLocal.set('theme', willChangeMode, 2)
+        handleThemeChange(willChangeMode)
       }
-      saveToLocal.set('theme', willChangeMode, 2)
-      handleThemeChange(willChangeMode)
+      const showNotice = () => {
+        if (GLOBAL_CONFIG.Snackbar === undefined) return
+        btf.snackbarShow(willChangeMode === 'dark' ? GLOBAL_CONFIG.Snackbar.day_to_night : GLOBAL_CONFIG.Snackbar.night_to_day)
+      }
+      if (typeof window.playThemeTransition === 'function') {
+        window.playThemeTransition(willChangeMode, {
+          applyTheme,
+          onReveal: showNotice,
+          origin: event && typeof event.clientX === 'number' && typeof event.clientY === 'number' && (event.clientX || event.clientY)
+            ? { x: event.clientX, y: event.clientY }
+            : null
+        })
+      } else {
+        applyTheme()
+        showNotice()
+      }
     },
     'rightside-config': item => { // Show or hide rightside-hide-btn
       const hideLayout = item.firstElementChild
@@ -611,7 +629,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('rightside').addEventListener('click', function (e) {
     const $target = e.target.closest('button[id]')
     if ($target && rightSideFn[$target.id]) {
-      rightSideFn[$target.id](this)
+      rightSideFn[$target.id](this, e)
     }
   })
 
