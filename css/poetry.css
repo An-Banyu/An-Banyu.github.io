@@ -200,6 +200,10 @@
   text-align: center;
 }
 
+[data-theme='dark'] .poetry-page {
+  --poetry-ink: #ffffff;
+}
+
 [data-theme='dark'] .poetry-card {
   background: rgba(20, 25, 23, .7);
 }
