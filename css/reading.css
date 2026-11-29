@@ -1,4 +1,12 @@
 /* Shared reading surfaces; keep the existing photography and title font. */
+@font-face {
+  font-family: 'NavXingkai';
+  src: url('/css/nav-xingkai.woff2?v=20261129-1') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+4E3A, U+4ECA, U+541B, U+59CB, U+5F00, U+84EC, U+95E8;
+}
 :root {
   --trans-light: #fff;
   --trans-dark: #202322;
@@ -22,7 +30,7 @@ body { color: #303936; letter-spacing: 0; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 38px;
+  height: 40px;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -38,17 +46,18 @@ body { color: #303936; letter-spacing: 0; }
   align-items: center;
   justify-content: center;
   height: 100%;
-  padding: 0 4px;
+  padding: 0 6px;
   white-space: nowrap;
 }
 #nav #blog-info a.nav-home-btn .nav-home-btn-label {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
-  font-weight: 700;
+  font-family: 'STXingkai', 'Xingkai SC', '华文行楷', 'NavXingkai', 'Kaiti SC', 'STKaiti', 'KaiTi', serif;
+  font-size: 24px;
+  font-weight: 400;
   letter-spacing: .06em;
-  line-height: 1;
+  line-height: 1.15;
   opacity: 1;
   transition: opacity .3s ease;
 }
@@ -199,8 +208,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid #528f81; outline-offs
 }
 @media (max-width: 768px) {
   #nav { padding-inline: 16px; height: 58px; }
-  #nav #blog-info a.nav-home-btn { height: 34px; }
-  #nav #blog-info a.nav-home-btn .nav-home-btn-label { font-size: 15px; letter-spacing: .04em; }
+  #nav #blog-info a.nav-home-btn { height: 36px; }
+  #nav #blog-info a.nav-home-btn .nav-home-btn-label { font-size: 20px; letter-spacing: .04em; }
   #nav #blog-info a.nav-home-btn .nav-home-btn-icon { font-size: 16px; }
   #site-title { font-size: 38px; }
   #site-subtitle { font-size: 15px; padding-inline: 10px; }

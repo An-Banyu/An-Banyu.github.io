@@ -50,7 +50,7 @@
 }
 
 .lp-sky-night {
-  background: linear-gradient(180deg, #080e24 0%, #142148 54%, #243868 100%);
+  background: linear-gradient(180deg, #081942 0%, #13346e 48%, #225491 100%);
   opacity: 0;
 }
 
@@ -74,10 +74,35 @@
   animation: lp-twilight-wave var(--lp-dur) ease-in-out forwards;
 }
 
+/* Watercolor cobalt/cerulean sky blooms */
+.lp-watercolor-wash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46% 36% at 50% 34%, rgba(74, 146, 224, .34) 0%, rgba(44, 102, 178, .12) 55%, transparent 80%),
+    radial-gradient(ellipse 38% 32% at 24% 64%, rgba(86, 160, 232, .22) 0%, transparent 72%),
+    radial-gradient(ellipse 42% 34% at 78% 66%, rgba(80, 152, 228, .22) 0%, transparent 74%),
+    radial-gradient(ellipse 60% 30% at 50% 10%, rgba(7, 19, 54, .58) 0%, transparent 75%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lp-theme-stage[data-target="light"] .lp-watercolor-wash {
+  opacity: 1;
+}
+
+.lp-theme-stage.is-active[data-target="dark"] .lp-watercolor-wash {
+  animation: lp-fade-in var(--lp-dur) ease-out forwards;
+}
+
+.lp-theme-stage.is-active[data-target="light"] .lp-watercolor-wash {
+  animation: lp-fade-out calc(var(--lp-dur) * .72) ease-out forwards;
+}
+
 /* Starfield & shooting star */
 .lp-stars {
   position: absolute;
-  inset: 0 0 28%;
+  inset: 0 0 26%;
   opacity: 0;
 }
 
@@ -109,6 +134,24 @@
   animation: lp-star-twinkle 1100ms ease-in-out var(--lp-sd, 0ms) infinite alternate;
 }
 
+.lp-star--five {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 0 6px rgba(255, 224, 102, .75));
+  transform: rotate(var(--lp-sr, 0deg));
+}
+
+.lp-star--five svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lp-theme-stage.is-active .lp-star--five {
+  animation: lp-five-twinkle 1250ms ease-in-out var(--lp-sd, 0ms) infinite alternate;
+}
+
 .lp-star--sparkle {
   border-radius: 0;
   background: transparent;
@@ -121,10 +164,10 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  background: #fff8de;
+  background: #ffe98a;
   border-radius: 999px;
   transform: translate(-50%, -50%);
-  box-shadow: 0 0 6px rgba(255, 242, 186, .9);
+  box-shadow: 0 0 6px rgba(255, 232, 138, .9);
 }
 
 .lp-star--sparkle::before {
@@ -141,13 +184,25 @@
   position: absolute;
   top: 14%;
   right: 18%;
-  width: 112px;
+  width: 118px;
   height: 2px;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(255, 249, 219, 0) 0%, rgba(255, 249, 219, .95) 100%);
-  box-shadow: 0 0 8px rgba(255, 245, 198, .75);
+  background: linear-gradient(90deg, rgba(255, 244, 196, 0) 0%, rgba(255, 244, 196, .95) 100%);
+  box-shadow: 0 0 8px rgba(255, 235, 160, .75);
   opacity: 0;
   transform: rotate(154deg) translateX(0);
+}
+
+.lp-shooting-star-head {
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff8d6;
+  box-shadow: 0 0 10px 2px rgba(255, 230, 128, .95);
+  transform: translateY(-50%);
 }
 
 .lp-theme-stage[data-target="light"] .lp-shooting-star {
@@ -162,7 +217,7 @@
 .lp-milkyway {
   position: absolute;
   inset: -12% -10% 30%;
-  background: radial-gradient(ellipse 68% 22% at 52% 46%, rgba(164, 194, 255, .14) 0%, rgba(128, 162, 240, .06) 48%, transparent 78%);
+  background: radial-gradient(ellipse 68% 24% at 52% 46%, rgba(164, 206, 255, .2) 0%, rgba(124, 174, 245, .08) 50%, transparent 80%);
   transform: rotate(-16deg);
   opacity: 0;
   pointer-events: none;
@@ -242,25 +297,25 @@
 .lp-sun-orbit,
 .lp-moon-orbit {
   transform-box: view-box;
-  transform-origin: 320px 560px;
+  transform-origin: 320px 580px;
 }
 
 .lp-sun-orbit {
-  transform: rotate(-14deg);
+  transform: rotate(-6deg);
 }
 
 .lp-moon-orbit {
-  transform: translateY(150px) rotate(30deg);
+  transform: translateY(155px) rotate(28deg);
   opacity: 0;
 }
 
 .lp-theme-stage[data-target="light"] .lp-sun-orbit {
-  transform: translateY(150px) rotate(-30deg);
+  transform: translateY(155px) rotate(28deg);
   opacity: 0;
 }
 
 .lp-theme-stage[data-target="light"] .lp-moon-orbit {
-  transform: rotate(14deg);
+  transform: rotate(6deg);
   opacity: 1;
 }
 
@@ -339,7 +394,7 @@
 
 .lp-prince-scarf {
   transform-box: fill-box;
-  transform-origin: 96% 24%;
+  transform-origin: 4% 62%;
 }
 
 .lp-theme-stage.is-active .lp-prince-scarf {
@@ -348,7 +403,7 @@
 
 .lp-fox-tail {
   transform-box: fill-box;
-  transform-origin: 14% 84%;
+  transform-origin: 12% 84%;
 }
 
 .lp-theme-stage.is-active .lp-fox-tail {
@@ -395,6 +450,11 @@
   to { transform: scale(1.18); filter: brightness(1.2); }
 }
 
+@keyframes lp-five-twinkle {
+  from { transform: rotate(var(--lp-sr, 0deg)) scale(.9); filter: drop-shadow(0 0 4px rgba(255, 224, 102, .6)); }
+  to { transform: rotate(calc(var(--lp-sr, 0deg) + 4deg)) scale(1.1); filter: drop-shadow(0 0 9px rgba(255, 232, 130, .95)); }
+}
+
 @keyframes lp-shooting-streak {
   0% {
     opacity: 0;
@@ -419,28 +479,29 @@
   to { transform: translateX(-18px); }
 }
 
+/* East-to-West celestial motion: rising from East (right, +deg) and setting in West (left, -deg) */
 @keyframes lp-sun-set {
-  0% { transform: rotate(-14deg); opacity: 1; }
-  62% { transform: translateY(72px) rotate(-25deg); opacity: .9; }
-  100% { transform: translateY(165px) rotate(-30deg); opacity: 0; }
-}
-
-@keyframes lp-sun-rise {
-  0% { transform: translateY(165px) rotate(-30deg); opacity: 0; }
-  30% { opacity: .95; }
-  100% { transform: rotate(-14deg); opacity: 1; }
+  0% { transform: rotate(-6deg); opacity: 1; }
+  60% { transform: translateY(68px) rotate(-20deg); opacity: .9; }
+  100% { transform: translateY(155px) rotate(-28deg); opacity: 0; }
 }
 
 @keyframes lp-moon-rise {
-  0% { transform: translateY(165px) rotate(30deg); opacity: 0; }
+  0% { transform: translateY(155px) rotate(28deg); opacity: 0; }
   30% { opacity: .95; }
-  100% { transform: rotate(14deg); opacity: 1; }
+  100% { transform: rotate(10deg); opacity: 1; }
 }
 
 @keyframes lp-moon-set {
-  0% { transform: rotate(14deg); opacity: 1; }
-  62% { transform: translateY(72px) rotate(25deg); opacity: .88; }
-  100% { transform: translateY(165px) rotate(30deg); opacity: 0; }
+  0% { transform: rotate(6deg); opacity: 1; }
+  55% { transform: translateY(58px) rotate(-14deg); opacity: .9; }
+  100% { transform: translateY(155px) rotate(-28deg); opacity: 0; }
+}
+
+@keyframes lp-sun-rise {
+  0% { transform: translateY(155px) rotate(28deg); opacity: 0; }
+  30% { opacity: .95; }
+  100% { transform: rotate(10deg); opacity: 1; }
 }
 
 @keyframes lp-spin-slow {
