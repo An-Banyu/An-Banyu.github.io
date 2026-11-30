@@ -2,59 +2,99 @@
   'use strict';
   var KEY = 'anbanyu.loader.lastShown.v2';
   var COOLDOWN = 60000;
-  var MIN_DISPLAY = 1500;
-  var shownAt = performance.now();
-  var now = Date.now();
-  var existingWrapper = document.getElementById('loader-wrapper');
-  var lastShown = 0;
-  try { lastShown = Number(localStorage.getItem(KEY)) || 0; } catch (_) {}
-  // Cached pages and navigations within the cooldown reveal content immediately.
-  if (document.readyState === 'complete' || (lastShown > 0 && now >= lastShown && now - lastShown < COOLDOWN)) {
-    if (existingWrapper) existingWrapper.remove();
-    return;
-  }
-  try { localStorage.setItem(KEY, String(now)); } catch (_) {}
+  var MIN_DISPLAY = 1200;
+  var FADE_DURATION = 320;
+  var SCENE_URL = '/media/loading-night-scene.svg?v=20261130-1';
 
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var existingWrapper = document.getElementById('loader-wrapper');
+  var preActivated = Boolean(existingWrapper && existingWrapper.dataset && existingWrapper.dataset.loaderActive === '1');
+  var shownAt = preActivated && existingWrapper.dataset.loaderStarted
+    ? (Number(existingWrapper.dataset.loaderStarted) || performance.now())
+    : performance.now();
+  var now = Date.now();
+  var lastShown = 0;
+
+  if (!preActivated) {
+    try { lastShown = Number(localStorage.getItem(KEY)) || 0; } catch (_) {}
+    var isPreview = typeof location === 'object' && location.pathname && location.pathname.indexOf('/__preview/') === 0;
+    if (isPreview || document.readyState === 'complete' || (lastShown > 0 && now >= lastShown && now - lastShown < COOLDOWN)) {
+      if (existingWrapper) existingWrapper.remove();
+      return;
+    }
+    try { localStorage.setItem(KEY, String(now)); } catch (_) {}
+  }
+
+  var reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var wrapper = existingWrapper || document.createElement('div');
   if (!existingWrapper) {
     wrapper.id = 'loader-wrapper';
     wrapper.setAttribute('role', 'status');
     wrapper.setAttribute('aria-label', '页面加载中');
-    wrapper.innerHTML = '<div class="loader-bg"></div><div class="loader-content"><div class="loading-svg" id="svg-container"></div><div class="loading-text">loading...</div></div>';
-    document.body.appendChild(wrapper);
+    wrapper.setAttribute('aria-live', 'polite');
+    wrapper.innerHTML =
+      '<div class="loader-bg"></div>' +
+      '<div class="loader-wash"></div>' +
+      '<div class="loader-milkyway"></div>' +
+      '<div class="loader-stars" aria-hidden="true">' +
+        '<span class="loader-shooting-star"><span class="loader-shooting-star-head"></span></span>' +
+      '</div>' +
+      '<div class="loader-scene-wrap" aria-hidden="true">' +
+        '<div class="loader-moon">' +
+          '<svg viewBox="0 0 180 180" aria-hidden="true">' +
+            '<path d="M97.5 63 A27 27 0 1 0 115.5 109 A23 23 0 1 1 97.5 63 Z" fill="#fffbe6"/>' +
+          '</svg>' +
+        '</div>' +
+        '<img id="loader-scene-img" class="loader-scene-img" alt="" loading="eager" decoding="async" fetchpriority="high">' +
+      '</div>' +
+      '<div class="loading-text">loading...</div>';
+    if (document.body) document.body.appendChild(wrapper);
   }
-  var request = new AbortController();
-  var paths = [];
-  var cursor = 0;
-  var frame = 0;
+
+  function blockPointerEvent(event) {
+    if (wrapper.classList && wrapper.classList.contains('loaded')) return;
+    if (typeof event.preventDefault === 'function') event.preventDefault();
+    if (typeof event.stopPropagation === 'function') event.stopPropagation();
+  }
+
+  if (!wrapper.dataset || wrapper.dataset.loaderBlockerBound !== '1') {
+    ['click', 'mousedown', 'pointerdown', 'touchstart', 'auxclick'].forEach(function (type) {
+      wrapper.addEventListener(type, blockPointerEvent);
+    });
+    if (wrapper.dataset) wrapper.dataset.loaderBlockerBound = '1';
+  }
+
+  var sceneImg = (typeof wrapper.querySelector === 'function' ? wrapper.querySelector('#loader-scene-img') : null)
+    || (typeof document.getElementById === 'function' ? document.getElementById('loader-scene-img') : null);
+
+  if (!reduced && sceneImg) {
+    var markReady = function () {
+      if (sceneImg.classList) sceneImg.classList.add('is-ready');
+    };
+    if (!sceneImg.getAttribute('src')) {
+      sceneImg.addEventListener('load', markReady, { once: true });
+      sceneImg.fetchPriority = 'high';
+      sceneImg.setAttribute('fetchpriority', 'high');
+      sceneImg.src = SCENE_URL;
+    }
+    if (sceneImg.complete && sceneImg.naturalWidth > 0) {
+      markReady();
+    }
+  }
+
   var ending = false;
   var removed = false;
-  var finishStarted = 0;
+  var finishTimer;
+  var minimumTimer;
+  var deadline = setTimeout(finish, 10000);
 
   function remove() {
     if (removed) return;
     removed = true;
-    cancelAnimationFrame(frame);
     clearTimeout(deadline);
     clearTimeout(finishTimer);
     clearTimeout(minimumTimer);
-    request.abort();
     wrapper.remove();
     window.removeEventListener('load', finish);
-  }
-
-  function revealFrame(time) {
-    if (removed) return;
-    var batch = Math.max(50, Math.ceil(paths.length / (ending ? 5 : 36)));
-    for (var count = 0; count < batch && cursor < paths.length; count++, cursor++) {
-      paths[cursor].style.opacity = '1';
-    }
-    if (ending && (cursor === paths.length || time - finishStarted >= 120)) {
-      wrapper.classList.add('loaded');
-      return;
-    }
-    if (cursor < paths.length) frame = requestAnimationFrame(revealFrame);
   }
 
   function finish() {
@@ -66,47 +106,16 @@
       return;
     }
     ending = true;
-    finishStarted = performance.now();
     wrapper.classList.add('finishing');
-    cancelAnimationFrame(frame);
-    // After the short viewing window, dismiss even if the illustration failed.
-    if (reduced || !paths.length) wrapper.classList.add('loaded');
-    else frame = requestAnimationFrame(revealFrame);
-    finishTimer = setTimeout(remove, reduced ? 0 : 320);
+    wrapper.classList.add('loaded');
+    if (reduced) {
+      remove();
+      return;
+    }
+    finishTimer = setTimeout(remove, FADE_DURATION);
   }
 
-  var finishTimer;
-  var minimumTimer;
-  var deadline = setTimeout(finish, 10000);
   window.addEventListener('load', finish, { once: true });
   window.addEventListener('pagehide', remove, { once: true });
   if (document.readyState === 'complete') finish();
-
-  if (!reduced && !ending) {
-    function fetchIllustration(url) {
-      return fetch(url, { signal: request.signal, priority: 'low' })
-      .then(function (response) {
-        if (!response.ok) throw new Error('Loading illustration unavailable');
-        return response.text();
-      });
-    }
-    fetchIllustration('/media/loading.optimized.svg?v=20260908-1')
-      .catch(function (error) {
-        if (removed || ending) throw error;
-        return fetchIllustration('/loading.svg');
-      })
-      .then(function (svg) {
-        if (ending || removed) return;
-        var parsed = new DOMParser().parseFromString(svg, 'image/svg+xml');
-        if (parsed.querySelector('parsererror')) return;
-        wrapper.querySelector('#svg-container').appendChild(parsed.documentElement);
-        paths = Array.from(wrapper.querySelectorAll('path'));
-        for (var i = paths.length - 1; i > 0; i--) {
-          var index = Math.floor(Math.random() * (i + 1));
-          var item = paths[i]; paths[i] = paths[index]; paths[index] = item;
-        }
-        frame = requestAnimationFrame(revealFrame);
-      })
-      .catch(function () { /* Content readiness controls dismissal. */ });
-  }
 })();
