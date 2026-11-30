@@ -4,7 +4,7 @@
   var COOLDOWN = 60000;
   var MIN_DISPLAY = 1200;
   var FADE_DURATION = 320;
-  var SCENE_URL = '/media/loading-night-scene.svg?v=20261130-2';
+  var SCENE_URL = '/media/loading-night-scene.svg?v=20261130-3';
 
   var existingWrapper = document.getElementById('loader-wrapper');
   var preActivated = Boolean(existingWrapper && existingWrapper.dataset && existingWrapper.dataset.loaderActive === '1');
@@ -32,19 +32,21 @@
     wrapper.setAttribute('aria-label', '页面加载中');
     wrapper.setAttribute('aria-live', 'polite');
     wrapper.innerHTML =
-      '<div class="loader-bg"></div>' +
-      '<div class="loader-wash"></div>' +
-      '<div class="loader-milkyway"></div>' +
-      '<div class="loader-stars" aria-hidden="true">' +
-        '<span class="loader-shooting-star"><span class="loader-shooting-star-head"></span></span>' +
-      '</div>' +
-      '<div class="loader-scene-wrap" aria-hidden="true">' +
-        '<div class="loader-moon">' +
-          '<svg viewBox="0 0 180 180" aria-hidden="true">' +
-            '<path d="M97.5 63 A27 27 0 1 0 115.5 109 A23 23 0 1 1 97.5 63 Z" fill="#fffbe6"/>' +
-          '</svg>' +
+      '<div class="loader-stage">' +
+        '<div class="loader-bg"></div>' +
+        '<div class="loader-wash"></div>' +
+        '<div class="loader-milkyway"></div>' +
+        '<div class="loader-stars" aria-hidden="true">' +
+          '<span class="loader-shooting-star"><span class="loader-shooting-star-head"></span></span>' +
         '</div>' +
-        '<img id="loader-scene-img" class="loader-scene-img" alt="" loading="eager" decoding="async" fetchpriority="high">' +
+        '<div class="loader-scene-wrap" aria-hidden="true">' +
+          '<div class="loader-moon">' +
+            '<svg viewBox="0 0 180 180" aria-hidden="true">' +
+              '<path d="M97.5 63 A27 27 0 1 0 115.5 109 A23 23 0 1 1 97.5 63 Z" fill="#fffbe6"/>' +
+            '</svg>' +
+          '</div>' +
+          '<img id="loader-scene-img" class="loader-scene-img" alt="" loading="eager" decoding="async" fetchpriority="high">' +
+        '</div>' +
       '</div>' +
       '<div class="loading-text">loading...</div>';
     if (document.body) document.body.appendChild(wrapper);

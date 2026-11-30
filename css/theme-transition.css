@@ -447,20 +447,20 @@
 
 .lp-prince-scarf {
   transform-box: view-box;
-  transform-origin: 472px 292px;
+  transform-origin: 478px 299px;
 }
 
 .lp-theme-stage.is-active .lp-prince-scarf {
-  animation: lp-scarf-flutter 1350ms ease-in-out infinite alternate;
+  animation: lp-scarf-flutter 1500ms ease-in-out infinite alternate;
 }
 
 .lp-fox-tail {
   transform-box: view-box;
-  transform-origin: 642px 506px;
+  transform-origin: 642px 510px;
 }
 
 .lp-theme-stage.is-active .lp-fox-tail {
-  animation: lp-tail-sway 1500ms ease-in-out infinite alternate;
+  animation: lp-tail-sway 1700ms ease-in-out infinite alternate;
 }
 
 /* Keyframes */
@@ -583,13 +583,13 @@
 }
 
 @keyframes lp-scarf-flutter {
-  from { transform: rotate(-2.2deg); }
-  to { transform: rotate(2.6deg); }
+  from { transform: rotate(-1.5deg); }
+  to { transform: rotate(1.8deg); }
 }
 
 @keyframes lp-tail-sway {
-  from { transform: rotate(-2.2deg); }
-  to { transform: rotate(2.4deg); }
+  from { transform: rotate(-1.8deg); }
+  to { transform: rotate(2deg); }
 }
 
 @media (max-width: 600px) {
