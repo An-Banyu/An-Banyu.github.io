@@ -4,7 +4,7 @@
   var COOLDOWN = 60000;
   var MIN_DISPLAY = 1200;
   var FADE_DURATION = 320;
-  var SCENE_URL = '/media/loading-night-scene.svg?v=20261130-1';
+  var SCENE_URL = '/media/loading-night-scene.svg?v=20261130-2';
 
   var existingWrapper = document.getElementById('loader-wrapper');
   var preActivated = Boolean(existingWrapper && existingWrapper.dataset && existingWrapper.dataset.loaderActive === '1');
