@@ -210,8 +210,89 @@ body.photography-map-hovering {
   text-align: center;
 }
 
+.photography-marker-popup {
+  display: flex;
+  flex-direction: column;
+  gap: .32rem;
+  width: 204px;
+  max-width: 100%;
+  box-sizing: border-box;
+  color: #243530;
+  font-size: .82rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.photography-marker-popup * {
+  box-sizing: border-box;
+}
+
+#article-container .photography-marker-thumb,
+#photography-map .photography-marker-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 124px;
+  overflow: hidden;
+  border: 1px solid rgba(82, 122, 104, .18);
+  border-radius: 8px;
+  background: rgba(82, 122, 104, .08);
+  text-decoration: none;
+}
+
+#article-container .photography-marker-thumb:focus-visible,
+#photography-map .photography-marker-thumb:focus-visible {
+  outline: 2px solid var(--photography-accent, #527a68);
+  outline-offset: 2px;
+}
+
+#article-container .photography-marker-thumb img,
+#photography-map .photography-marker-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  border-radius: 0;
+  object-fit: contain;
+  transition: transform .2s ease, filter 375ms ease-in .2s;
+}
+
+#article-container a.photography-marker-thumb:hover img,
+#photography-map a.photography-marker-thumb:hover img {
+  transform: scale(1.02);
+}
+
 .photography-marker-label {
+  color: #1f2f2a;
+  font-size: .9rem;
   font-weight: 600;
+  line-height: 1.35;
+}
+
+.photography-marker-location {
+  color: #536963;
+  font-size: .78rem;
+  line-height: 1.35;
+}
+
+#article-container .photography-marker-link,
+#photography-map .photography-marker-link {
+  width: fit-content;
+  color: var(--photography-accent, #527a68);
+  font-size: .8rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+#article-container .photography-marker-link:hover,
+#photography-map .photography-marker-link:hover,
+#article-container .photography-marker-link:focus-visible,
+#photography-map .photography-marker-link:focus-visible {
+  text-decoration: underline;
 }
 
 [data-theme='dark'] .photography-card {
@@ -231,6 +312,15 @@ body.photography-map-hovering {
   #photography-map,
   .photography-map-fallback {
     min-height: 280px;
+  }
+
+  .photography-marker-popup {
+    width: 176px;
+  }
+
+  #article-container .photography-marker-thumb,
+  #photography-map .photography-marker-thumb {
+    height: 98px;
   }
 }
 

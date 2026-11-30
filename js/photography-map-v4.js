@@ -53,38 +53,121 @@
     return text(subpages.world, '/photography/');
   }
 
-  function renderPopup(item, data) {
+  function sanitizeImageUrl(value) {
+    if (typeof value !== 'string') return '';
+    const raw = value.trim();
+    if (!raw) return '';
+    if (raw.startsWith('https://')) return raw;
+    if (raw.startsWith('/') && !raw.startsWith('//')) {
+      const pathname = window.location && typeof window.location.pathname === 'string' ? window.location.pathname : '';
+      if (pathname.startsWith('/__preview/') && !raw.startsWith('/__preview/')) {
+        return `/__preview${raw}`;
+      }
+      return raw;
+    }
+    return '';
+  }
+
+  function resolvePopupThumbnail(item, card) {
+    const cardImg = card && typeof card.querySelector === 'function' ? card.querySelector('img') : null;
+    const cardSrc = cardImg && typeof cardImg.getAttribute === 'function' ? cardImg.getAttribute('src') : '';
+    const primary = sanitizeImageUrl(item && item.thumbnail) || sanitizeImageUrl(cardSrc) || sanitizeImageUrl(item && item.image);
+    const fallback = sanitizeImageUrl(item && item.image);
+    return {
+      src: primary,
+      fallback: fallback && fallback !== primary ? fallback : '',
+    };
+  }
+
+  function renderPopup(item, data, options) {
     const wrapper = document.createElement('div');
     wrapper.className = 'photography-marker-popup';
-    const title = document.createElement('div');
-    title.className = 'photography-marker-label';
-    title.textContent = text(item.title, '未命名作品');
-    wrapper.appendChild(title);
-    const location = text(item.location, '');
-    if (location) {
-      const locationNode = document.createElement('div');
-      locationNode.textContent = location;
-      wrapper.appendChild(locationNode);
-    }
-    const photoId = String(item.id || '');
+    const titleText = text(item && item.title, '未命名作品');
+    const photoId = String((item && item.id) || '');
     const card = Array.from(document.querySelectorAll('.photography-card[data-photo-id]'))
       .find(candidate => candidate.dataset.photoId === photoId);
+    let target = null;
     if (card) {
-      const link = document.createElement('a');
-      link.href = `#${card.id || ''}`;
-      link.textContent = '查看作品';
-      link.addEventListener('click', event => {
-        event.preventDefault();
+      const scrollToCard = () => {
         card.scrollIntoView({ behavior: 'smooth', block: 'center' });
         card.focus({ preventScroll: true });
-      });
-      wrapper.appendChild(link);
+      };
+      target = {
+        href: `#${card.id || ''}`,
+        label: '查看作品',
+        onClick: event => {
+          event.preventDefault();
+          if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+            Promise.resolve(document.exitFullscreen()).catch(() => {}).finally(scrollToCard);
+          } else {
+            scrollToCard();
+          }
+        },
+      };
     } else if (photoId) {
       const category = itemCategory(item);
       const label = category === 'people' ? '阅人寰' : '观世界';
+      target = {
+        href: `${subpageUrl(data, category)}#photography-${encodeURIComponent(photoId)}`,
+        label: `前往「${label}」查看`,
+        onClick: null,
+      };
+    }
+
+    const thumbInfo = resolvePopupThumbnail(item, card);
+    if (thumbInfo.src) {
+      const thumb = document.createElement(target ? 'a' : 'div');
+      thumb.className = 'photography-marker-thumb';
+      if (target) {
+        thumb.href = target.href;
+        thumb.setAttribute('aria-label', `${titleText} - ${target.label}`);
+        if (target.onClick) thumb.addEventListener('click', target.onClick);
+      }
+      const img = document.createElement('img');
+      img.className = 'photography-marker-thumb-img';
+      img.src = thumbInfo.src;
+      img.alt = titleText;
+      img.decoding = 'async';
+      if (item && Number.isInteger(item.thumbnailWidth) && item.thumbnailWidth > 0 && Number.isInteger(item.thumbnailHeight) && item.thumbnailHeight > 0) {
+        img.width = item.thumbnailWidth;
+        img.height = item.thumbnailHeight;
+      }
+      const notifyLayout = () => {
+        if (options && typeof options.onLayoutChange === 'function') options.onLayoutChange();
+      };
+      img.addEventListener('load', notifyLayout);
+      let triedFallback = false;
+      img.addEventListener('error', () => {
+        if (!triedFallback && thumbInfo.fallback) {
+          triedFallback = true;
+          img.src = thumbInfo.fallback;
+          return;
+        }
+        if (typeof thumb.remove === 'function') thumb.remove();
+        else if (thumb.parentNode) thumb.parentNode.removeChild(thumb);
+        notifyLayout();
+      });
+      thumb.appendChild(img);
+      wrapper.appendChild(thumb);
+    }
+
+    const title = document.createElement('div');
+    title.className = 'photography-marker-label';
+    title.textContent = titleText;
+    wrapper.appendChild(title);
+    const location = text(item && item.location, '');
+    if (location) {
+      const locationNode = document.createElement('div');
+      locationNode.className = 'photography-marker-location';
+      locationNode.textContent = location;
+      wrapper.appendChild(locationNode);
+    }
+    if (target) {
       const link = document.createElement('a');
-      link.href = `${subpageUrl(data, category)}#photography-${encodeURIComponent(photoId)}`;
-      link.textContent = `前往「${label}」查看`;
+      link.className = 'photography-marker-link';
+      link.href = target.href;
+      link.textContent = target.label;
+      if (target.onClick) link.addEventListener('click', target.onClick);
       wrapper.appendChild(link);
     }
     return wrapper;
@@ -496,25 +579,37 @@
 
   function addAmapMarkers(amap, map, data) {
     const markers = new Map();
-    const windows = new Map();
+    const openers = new Map();
     mapItems(data).forEach(item => {
       const point = toAmapPoint(Number(item.lat), Number(item.lng));
       const marker = new amap.Marker({ position: point, title: text(item.title, '未命名作品') });
       marker.setMap(map);
-      const infoWindow = new amap.InfoWindow({ content: renderPopup(item, data), offset: new amap.Pixel(0, -28), closeWhenClickMap: true });
-      marker.on('click', () => infoWindow.open(map, marker.getPosition()));
+      let infoWindow = null;
+      const openInfoWindow = () => {
+        if (!infoWindow) {
+          infoWindow = new amap.InfoWindow({
+            content: renderPopup(item, data),
+            offset: new amap.Pixel(0, -28),
+            closeWhenClickMap: true,
+          });
+        }
+        infoWindow.open(map, marker.getPosition());
+      };
+      marker.on('click', openInfoWindow);
       if (item.id !== undefined && item.id !== null) {
-        markers.set(String(item.id), marker);
-        windows.set(String(item.id), infoWindow);
+        const photoId = String(item.id);
+        markers.set(photoId, marker);
+        openers.set(photoId, openInfoWindow);
       }
     });
     const openMarker = photoId => {
       const marker = markers.get(photoId);
-      if (!marker) return null;
+      const openInfoWindow = openers.get(photoId);
+      if (!marker || typeof openInfoWindow !== 'function') return null;
       return () => {
         const point = marker.getPosition();
         map.setZoomAndCenter(Math.max(map.getZoom(), 8), [point.lng, point.lat]);
-        windows.get(photoId)?.open(map, point);
+        openInfoWindow();
       };
     };
     attachCardActions(openMarker);
@@ -661,7 +756,13 @@
       const lat = Number(item.lat);
       const lng = Number(item.lng);
       const marker = L.marker([lat, lng]).addTo(map);
-      marker.bindPopup(renderPopup(item, data));
+      marker.bindPopup(() => renderPopup(item, data, {
+        onLayoutChange: () => {
+          const popup = typeof marker.getPopup === 'function' ? marker.getPopup() : null;
+          const isOpen = typeof marker.isPopupOpen === 'function' ? marker.isPopupOpen() : false;
+          if (popup && isOpen && typeof popup.update === 'function') popup.update();
+        },
+      }), { maxWidth: 260, minWidth: 168 });
       markerEntries.push({ marker, lat, lng });
       if (item.id !== undefined && item.id !== null) markers.set(String(item.id), marker);
     });
