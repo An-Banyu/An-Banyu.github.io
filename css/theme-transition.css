@@ -50,7 +50,7 @@
 }
 
 .lp-sky-night {
-  background: linear-gradient(180deg, #081942 0%, #13346e 48%, #225491 100%);
+  background: linear-gradient(180deg, #0b1736 0%, #122a54 34%, #193d72 68%, #255c96 100%);
   opacity: 0;
 }
 
@@ -79,10 +79,10 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 46% 36% at 50% 34%, rgba(74, 146, 224, .34) 0%, rgba(44, 102, 178, .12) 55%, transparent 80%),
-    radial-gradient(ellipse 38% 32% at 24% 64%, rgba(86, 160, 232, .22) 0%, transparent 72%),
-    radial-gradient(ellipse 42% 34% at 78% 66%, rgba(80, 152, 228, .22) 0%, transparent 74%),
-    radial-gradient(ellipse 60% 30% at 50% 10%, rgba(7, 19, 54, .58) 0%, transparent 75%);
+    radial-gradient(ellipse 46% 38% at 50% 34%, rgba(63, 126, 194, .42) 0%, rgba(29, 73, 134, .16) 55%, transparent 80%),
+    radial-gradient(ellipse 38% 34% at 22% 64%, rgba(78, 143, 210, .26) 0%, transparent 74%),
+    radial-gradient(ellipse 42% 34% at 78% 66%, rgba(75, 137, 203, .26) 0%, transparent 74%),
+    radial-gradient(ellipse 62% 30% at 50% 10%, rgba(7, 19, 54, .58) 0%, transparent 75%);
   opacity: 0;
   pointer-events: none;
 }
@@ -182,9 +182,9 @@
 
 .lp-shooting-star {
   position: absolute;
-  top: 14%;
-  right: 18%;
-  width: 118px;
+  top: 10%;
+  right: 14%;
+  width: 126px;
   height: 2px;
   border-radius: 999px;
   background: linear-gradient(90deg, rgba(255, 244, 196, 0) 0%, rgba(255, 244, 196, .95) 100%);
@@ -216,9 +216,11 @@
 /* Delicate diagonal Milky Way band */
 .lp-milkyway {
   position: absolute;
-  inset: -12% -10% 30%;
-  background: radial-gradient(ellipse 68% 24% at 52% 46%, rgba(164, 206, 255, .2) 0%, rgba(124, 174, 245, .08) 50%, transparent 80%);
-  transform: rotate(-16deg);
+  inset: -14% -10% 26%;
+  background:
+    radial-gradient(ellipse 68% 24% at 50% 48%, rgba(168, 209, 255, .28) 0%, rgba(118, 174, 242, .12) 48%, transparent 78%),
+    radial-gradient(ellipse 36% 14% at 48% 45%, rgba(214, 235, 255, .22) 0%, rgba(134, 186, 248, .08) 56%, transparent 82%);
+  transform: rotate(-26deg);
   opacity: 0;
   pointer-events: none;
 }
@@ -289,15 +291,15 @@
   left: 50%;
   bottom: 0;
   transform: translateX(-50%);
-  width: min(680px, 100vw);
-  height: min(560px, 84vh);
+  width: min(820px, 106vw);
+  height: min(590px, 84vh);
   overflow: visible;
 }
 
 .lp-sun-orbit,
 .lp-moon-orbit {
   transform-box: view-box;
-  transform-origin: 320px 580px;
+  transform-origin: 434.5px 680px;
 }
 
 .lp-sun-orbit {
@@ -344,13 +346,58 @@
   animation: lp-spin-slow 8s linear infinite;
 }
 
-.lp-planet-night,
+.lp-planet,
+.lp-rose,
+.lp-prince-scarf,
+.lp-little-prince,
+.lp-fox-tail,
+.lp-fox {
+  transition: filter var(--lp-dur) ease-out;
+}
+
+.lp-theme-stage[data-target="dark"] .lp-planet,
+.lp-theme-stage[data-target="dark"] .lp-rose,
+.lp-theme-stage[data-target="dark"] .lp-prince-scarf,
+.lp-theme-stage[data-target="dark"] .lp-little-prince,
+.lp-theme-stage[data-target="dark"] .lp-fox-tail,
+.lp-theme-stage[data-target="dark"] .lp-fox {
+  filter: brightness(1.06) saturate(1.02);
+}
+
+.lp-theme-stage.is-active[data-target="dark"] .lp-planet,
+.lp-theme-stage.is-active[data-target="dark"] .lp-rose,
+.lp-theme-stage.is-active[data-target="dark"] .lp-prince-scarf,
+.lp-theme-stage.is-active[data-target="dark"] .lp-little-prince,
+.lp-theme-stage.is-active[data-target="dark"] .lp-fox-tail,
+.lp-theme-stage.is-active[data-target="dark"] .lp-fox,
+.lp-theme-stage[data-target="light"] .lp-planet,
+.lp-theme-stage[data-target="light"] .lp-rose,
+.lp-theme-stage[data-target="light"] .lp-prince-scarf,
+.lp-theme-stage[data-target="light"] .lp-little-prince,
+.lp-theme-stage[data-target="light"] .lp-fox-tail,
+.lp-theme-stage[data-target="light"] .lp-fox {
+  filter: brightness(0.97) contrast(1.02);
+}
+
+.lp-theme-stage.is-active[data-target="light"] .lp-planet,
+.lp-theme-stage.is-active[data-target="light"] .lp-rose,
+.lp-theme-stage.is-active[data-target="light"] .lp-prince-scarf,
+.lp-theme-stage.is-active[data-target="light"] .lp-little-prince,
+.lp-theme-stage.is-active[data-target="light"] .lp-fox-tail,
+.lp-theme-stage.is-active[data-target="light"] .lp-fox {
+  filter: brightness(1.06) saturate(1.02);
+}
+
 .lp-planet-aura-night {
   opacity: 0;
 }
 
-.lp-theme-stage[data-target="light"] .lp-planet-night,
-.lp-theme-stage[data-target="light"] .lp-planet-aura-night {
+.lp-planet-shadow {
+  opacity: .56;
+}
+
+.lp-theme-stage[data-target="light"] .lp-planet-aura-night,
+.lp-theme-stage[data-target="light"] .lp-planet-shadow {
   opacity: 1;
 }
 
@@ -358,18 +405,24 @@
   opacity: 0;
 }
 
-.lp-theme-stage.is-active[data-target="dark"] .lp-planet-night,
 .lp-theme-stage.is-active[data-target="dark"] .lp-planet-aura-night {
   animation: lp-fade-in var(--lp-dur) ease-out forwards;
+}
+
+.lp-theme-stage.is-active[data-target="dark"] .lp-planet-shadow {
+  animation: lp-shadow-deepen var(--lp-dur) ease-out forwards;
 }
 
 .lp-theme-stage.is-active[data-target="dark"] .lp-planet-aura-day {
   animation: lp-fade-out var(--lp-dur) ease-out forwards;
 }
 
-.lp-theme-stage.is-active[data-target="light"] .lp-planet-night,
 .lp-theme-stage.is-active[data-target="light"] .lp-planet-aura-night {
   animation: lp-fade-out var(--lp-dur) ease-out forwards;
+}
+
+.lp-theme-stage.is-active[data-target="light"] .lp-planet-shadow {
+  animation: lp-shadow-lighten var(--lp-dur) ease-out forwards;
 }
 
 .lp-theme-stage.is-active[data-target="light"] .lp-planet-aura-day {
@@ -377,11 +430,11 @@
 }
 
 .lp-rose-glow {
-  opacity: .22;
+  opacity: 0;
 }
 
 .lp-theme-stage[data-target="light"] .lp-rose-glow {
-  opacity: .8;
+  opacity: .65;
 }
 
 .lp-theme-stage.is-active[data-target="dark"] .lp-rose-glow {
@@ -393,8 +446,8 @@
 }
 
 .lp-prince-scarf {
-  transform-box: fill-box;
-  transform-origin: 4% 62%;
+  transform-box: view-box;
+  transform-origin: 456px 280px;
 }
 
 .lp-theme-stage.is-active .lp-prince-scarf {
@@ -402,8 +455,8 @@
 }
 
 .lp-fox-tail {
-  transform-box: fill-box;
-  transform-origin: 12% 84%;
+  transform-box: view-box;
+  transform-origin: 618px 501px;
 }
 
 .lp-theme-stage.is-active .lp-fox-tail {
@@ -510,28 +563,38 @@
 }
 
 @keyframes lp-rose-brighten {
-  from { opacity: .22; }
-  to { opacity: .88; }
+  from { opacity: 0; }
+  to { opacity: .65; }
 }
 
 @keyframes lp-rose-dim {
-  from { opacity: .88; }
-  to { opacity: .25; }
+  from { opacity: .65; }
+  to { opacity: 0; }
+}
+
+@keyframes lp-shadow-deepen {
+  from { opacity: .56; }
+  to { opacity: 1; }
+}
+
+@keyframes lp-shadow-lighten {
+  from { opacity: 1; }
+  to { opacity: .56; }
 }
 
 @keyframes lp-scarf-flutter {
-  from { transform: rotate(-3deg) scaleX(.98); }
-  to { transform: rotate(5deg) scaleX(1.04); }
+  from { transform: rotate(-2.5deg) scaleX(.985); }
+  to { transform: rotate(4deg) scaleX(1.03); }
 }
 
 @keyframes lp-tail-sway {
-  from { transform: rotate(-5deg); }
-  to { transform: rotate(6deg); }
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4.5deg); }
 }
 
 @media (max-width: 600px) {
   .lp-scene {
-    width: 100vw;
+    width: 112vw;
     height: min(440px, 72vh);
   }
 }
