@@ -14,7 +14,9 @@
         cards[swapIndex] = current;
       }
     }
-    cards.forEach(function (card) { container.appendChild(card); });
+    var fragment = document.createDocumentFragment();
+    cards.forEach(function (card) { fragment.appendChild(card); });
+    container.appendChild(fragment);
     container.dataset.randomized = 'true';
   }
 

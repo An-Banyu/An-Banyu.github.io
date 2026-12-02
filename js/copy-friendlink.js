@@ -39,12 +39,14 @@
     return tip;
   }
 
+  let tipTimer = null;
   function showTip(text) {
     const tip = document.getElementById(TIP_ID) || createTip();
     if (!tip.parentElement) document.body.appendChild(tip);
     tip.textContent = text;
     tip.style.opacity = '1';
-    setTimeout(() => tip.style.opacity = '0', 1600);
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => { tip.style.opacity = '0'; }, 1600);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -52,12 +54,10 @@
 
     const container = getContainer();
     const btn = createButton();
-    const tip = createTip();
 
     // Insert the button as the first child so it appears in the hidden group with others
     if (container && container.firstElementChild) container.insertBefore(btn, container.firstElementChild);
     else if (container) container.appendChild(btn);
-    document.body.appendChild(tip);
 
     // The exact YAML snippet requested (keeps original indentation and spacing)
     const yamlSnippet = `name: 不夜天\n      link: https://www.anbanyu.cn/\n      avatar: https://s2.loli.net/2025/01/06/gpiq6sCUYQAnvXu.jpg\n      descr: 凡美好的我都热爱，凡浪漫的我都向往`;

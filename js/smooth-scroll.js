@@ -58,8 +58,11 @@
   }
 
   function locked() {
-    return [document.documentElement, document.body].some(node =>
-      /hidden|clip/.test(getComputedStyle(node).overflowY));
+    return [document.documentElement, document.body].some(node => {
+      const inline = node.style && node.style.overflowY;
+      if (inline) return /hidden|clip/.test(inline);
+      return /hidden|clip/.test(getComputedStyle(node).overflowY);
+    });
   }
 
   function loadAssets() {

@@ -19,14 +19,23 @@
   var loading = false;
   var active = true;
 
+  var lastDateKey = '';
+
   function updateTime() {
     var now = new Date();
     time.textContent = now.toLocaleTimeString('en-GB', { hour12: false });
     time.dateTime = now.toISOString();
-    year.textContent = String(now.getFullYear());
-    month.textContent = String(now.getMonth() + 1);
-    day.textContent = String(now.getDate());
-    date.dateTime = year.textContent + '-' + month.textContent.padStart(2, '0') + '-' + day.textContent.padStart(2, '0');
+    var y = String(now.getFullYear());
+    var m = String(now.getMonth() + 1);
+    var d = String(now.getDate());
+    var dateKey = y + '-' + m + '-' + d;
+    if (dateKey !== lastDateKey) {
+      lastDateKey = dateKey;
+      year.textContent = y;
+      month.textContent = m;
+      day.textContent = d;
+      date.dateTime = y + '-' + m.padStart(2, '0') + '-' + d.padStart(2, '0');
+    }
   }
   function syncClock() {
     clearInterval(timer);

@@ -60,7 +60,9 @@
         };
         wechat.addEventListener('mouseenter', alignQr);
         wechat.addEventListener('focusin', alignQr);
-        window.addEventListener('resize', alignQr);
+        window.addEventListener('resize', function () {
+          if (wechat.matches(':hover') || wechat.contains(document.activeElement)) alignQr();
+        }, { passive: true });
       }
       var feedback = section.querySelector('.share-feedback');
       section.querySelector('[data-copy-article]').addEventListener('click', async function () {

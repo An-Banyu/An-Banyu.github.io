@@ -324,20 +324,28 @@
       capture: true,
       passive: false,
     });
+    let docWheelBound = false;
     const pageWheelHandler = event => {
       const rect = container.getBoundingClientRect();
       const inside = event.clientX >= rect.left && event.clientX <= rect.right
         && event.clientY >= rect.top && event.clientY <= rect.bottom;
       if (inside) preventPageWheel(event);
     };
-    document.addEventListener('wheel', pageWheelHandler, {
-      capture: true,
-      passive: false,
-    });
-    const lockPageScroll = () => document.body.classList.add('photography-map-hovering');
-    const unlockPageScroll = () => document.body.classList.remove('photography-map-hovering');
+    const lockPageScroll = () => {
+      document.body.classList.add('photography-map-hovering');
+      if (!docWheelBound) {
+        document.addEventListener('wheel', pageWheelHandler, { capture: true, passive: false });
+        docWheelBound = true;
+      }
+    };
+    const unlockPageScroll = () => {
+      document.body.classList.remove('photography-map-hovering');
+      if (docWheelBound) {
+        document.removeEventListener('wheel', pageWheelHandler, true);
+        docWheelBound = false;
+      }
+    };
     const cleanup = () => {
-      document.removeEventListener('wheel', pageWheelHandler, true);
       container.removeEventListener('mouseenter', lockPageScroll);
       container.removeEventListener('mouseleave', unlockPageScroll);
       unlockPageScroll();

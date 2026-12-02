@@ -39,27 +39,36 @@
     if (!force && grid.dataset.poetryLayoutWidth === String(width)) return;
 
     var columnCount = getColumnCount(grid, cards.length);
+    var gap = parseFloat(window.getComputedStyle(grid).rowGap || window.getComputedStyle(grid).gap) || 16;
+    // Batch-read all card heights before mutating DOM to avoid N forced synchronous reflows.
+    var cardHeights = cards.map(function (card) { return card.offsetHeight || 0; });
     var fragment = document.createDocumentFragment();
     var columns = [];
+    var columnHeights = [];
     for (var index = 0; index < columnCount; index += 1) {
       var column = document.createElement('div');
       column.className = 'poetry-column';
       columns.push(column);
+      columnHeights.push(0);
       fragment.appendChild(column);
     }
+
+    cards.forEach(function (card, cardIndex) {
+      // Seed every column before using the shortest-column rule.
+      var targetIdx = cardIndex;
+      if (cardIndex >= columnCount) {
+        targetIdx = 0;
+        for (var colIdx = 1; colIdx < columnCount; colIdx += 1) {
+          if (columnHeights[colIdx] < columnHeights[targetIdx]) targetIdx = colIdx;
+        }
+      }
+      columns[targetIdx].appendChild(card);
+      columnHeights[targetIdx] += cardHeights[cardIndex] + gap;
+    });
 
     grid.classList.add('poetry-grid--balanced');
     grid.style.setProperty('--poetry-effective-columns', columnCount);
     grid.replaceChildren(fragment);
-
-    cards.forEach(function (card, cardIndex) {
-      // Seed every column before using the shortest-column rule. This keeps
-      // all three columns populated when the archive has at least three cards.
-      var target = cardIndex < columnCount ? columns[cardIndex] : shortestColumn(columns);
-      target.appendChild(card);
-      // Reading offsetHeight forces the browser to account for the card just added.
-      target.offsetHeight;
-    });
 
     grid.dataset.poetryLayoutWidth = String(width);
     grid.dataset.poetryLayoutColumns = String(columnCount);
@@ -82,16 +91,17 @@
     grid.dataset.poetryObserved = 'true';
 
     Array.prototype.forEach.call(grid.querySelectorAll('img'), function (image) {
-      image.addEventListener('load', function () { schedule(grid, true); });
+      if (!image.complete) image.addEventListener('load', function () { schedule(grid, true); }, { once: true });
     });
     window.addEventListener('load', function () { schedule(grid, true); }, { once: true });
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () { schedule(grid, true); });
     }
-    window.addEventListener('resize', function () { schedule(grid, false); }, { passive: true });
     if (window.ResizeObserver) {
       var observer = new ResizeObserver(function () { schedule(grid, false); });
       observer.observe(grid);
+    } else {
+      window.addEventListener('resize', function () { schedule(grid, false); }, { passive: true });
     }
   }
 

@@ -17,8 +17,7 @@
 }
 .weather-clock-current { min-height: 32px; padding-top: 10px; border-top: 1px solid rgba(100, 115, 108, .14); font-size: 14px; align-items: baseline; }
 .weather-clock-city { font-weight: 600; min-width: 0; overflow-wrap: anywhere; flex: 1; }
-.weather-clock-current [data-weather-summary] { flex: 1; }
-.weather-clock-current [data-weather-summary] { text-align: right; overflow-wrap: anywhere; }
+.weather-clock-current [data-weather-summary] { flex: 1; text-align: right; overflow-wrap: anywhere; }
 .weather-clock-details { min-width: 0; flex: 1; font-size: 12px; line-height: 1.6; color: #64736c; overflow-wrap: anywhere; }
 .weather-clock-footer { min-height: 30px; margin-top: 4px; gap: 6px; }
 .weather-clock-footer a { color: #64736c; }

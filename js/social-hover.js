@@ -41,28 +41,40 @@
     var icons = document.querySelectorAll('.social-icon');
     if (!icons || icons.length === 0) return;
 
-    var tooltip = createTooltip();
-    var img = tooltip.querySelector('img');
+    var tooltip = null;
+    var img = null;
+    var tooltipVisible = false;
     var activeTimer = null;
     var showTimer = null;
+    var copyTipTimer = null;
     var activeIcon = null;
+
+    function ensureTooltip() {
+      if (tooltip) return tooltip;
+      tooltip = createTooltip();
+      img = tooltip.querySelector('img');
+      img.addEventListener('load', showActiveTooltip);
+      img.addEventListener('error', hideTooltip);
+      return tooltip;
+    }
 
     function hideTooltip() {
       clearTimeout(activeTimer);
       clearTimeout(showTimer);
       activeIcon = null;
+      if (!tooltip || !tooltipVisible) return;
+      tooltipVisible = false;
       tooltip.classList.remove('show');
       tooltip.style.display = 'none';
     }
     function showActiveTooltip() {
-      if (!activeIcon || !img.complete || !img.naturalWidth) return;
+      if (!activeIcon || !img || !img.complete || !img.naturalWidth) return;
       positionTooltip(tooltip, activeIcon.getBoundingClientRect(), 8);
+      tooltipVisible = true;
       tooltip.classList.add('show');
     }
-    img.addEventListener('load', showActiveTooltip);
-    img.addEventListener('error', hideTooltip);
     window.addEventListener('scroll', hideTooltip, { passive: true });
-    window.addEventListener('resize', hideTooltip);
+    window.addEventListener('resize', hideTooltip, { passive: true });
 
     // create a small copy-tip (bottom-right) for copy feedback
     var COPY_TIP_ID = 'social-copy-tip';
@@ -89,7 +101,8 @@
       var tip = createCopyTip();
       tip.textContent = text;
       tip.style.opacity = '1';
-      setTimeout(function () { tip.style.opacity = '0'; }, 1600);
+      clearTimeout(copyTipTimer);
+      copyTipTimer = setTimeout(function () { tip.style.opacity = '0'; }, 1600);
     }
 
     // helper to copy text with fallback
@@ -119,11 +132,13 @@
 
         // if this icon points to an image (qq/wechat), bind hover tooltip
         if (isImageHref(href)) {
-          icon.addEventListener('mouseenter', function (e) {
+          icon.addEventListener('mouseenter', function () {
+            ensureTooltip();
             if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; }
             clearTimeout(showTimer);
             activeIcon = icon;
             img.src = href;
+            tooltipVisible = true;
             tooltip.classList.remove('show');
             tooltip.style.display = 'block';
             // Cached images need a scheduled check; new images reposition on load.
