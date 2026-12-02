@@ -106,7 +106,6 @@
   height: auto;
   margin: 0;
   object-fit: contain;
-  mix-blend-mode: multiply;
 }
 
 #article-container .poetry-personal-marker {
