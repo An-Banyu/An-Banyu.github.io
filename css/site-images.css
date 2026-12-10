@@ -1,8 +1,1 @@
-/* The source JPEG and its URL are preserved in assets/site-images.json. */
-#web_bg { background-image: url('/media/site/background-2560.webp'); }
-@media (max-width: 768px) {
-  #web_bg { background-image: url('/media/site/background-1280.webp'); }
-}
-@media (min-width: 1921px) {
-  #web_bg { background-image: url('/media/site/background-4096.webp'); }
-}
+#web_bg,#page-header.full_page{background-image: url('/media/site/background-2560.webp')}@media (max-width: 768px){#web_bg,#page-header.full_page{background-image: url('/media/site/background-1280.webp')}}@media (min-width: 1921px){#web_bg,#page-header.full_page{background-image: url('/media/site/background-4096.webp')}}

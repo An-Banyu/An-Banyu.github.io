@@ -87,7 +87,7 @@
   var removed = false;
   var finishTimer;
   var minimumTimer;
-  var deadline = setTimeout(finish, 10000);
+  var deadline = setTimeout(finish, 3500);
 
   function remove() {
     if (removed) return;
@@ -97,6 +97,9 @@
     clearTimeout(minimumTimer);
     wrapper.remove();
     window.removeEventListener('load', finish);
+    if (typeof document.removeEventListener === 'function') {
+      document.removeEventListener('DOMContentLoaded', finish);
+    }
   }
 
   function finish() {
@@ -119,5 +122,10 @@
 
   window.addEventListener('load', finish, { once: true });
   window.addEventListener('pagehide', remove, { once: true });
-  if (document.readyState === 'complete') finish();
+  if (typeof document.addEventListener === 'function') {
+    if (document.readyState === 'interactive' || document.readyState === 'complete') finish();
+    else document.addEventListener('DOMContentLoaded', finish, { once: true });
+  } else if (document.readyState === 'complete') {
+    finish();
+  }
 })();

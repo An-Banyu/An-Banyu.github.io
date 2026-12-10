@@ -7,6 +7,7 @@ function dark() {
     var initialized = false;
     var resizeFrame = 0;
     var frame = 0;
+    var lastDraw = 0;
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function isActive() {
@@ -121,14 +122,22 @@ function dark() {
       });
     }
 
-    function animate() {
-      u();
+    function animate(timestamp) {
+      if (!isActive()) {
+        frame = 0;
+        return;
+      }
+      if (!lastDraw || timestamp - lastDraw >= 33) {
+        lastDraw = timestamp;
+        u();
+      }
       frame = window.requestAnimationFrame(animate);
     }
 
     function updateAnimation() {
       window.cancelAnimationFrame(frame);
       frame = 0;
+      lastDraw = 0;
       if (isActive()) {
         ensureInit();
         frame = window.requestAnimationFrame(animate);

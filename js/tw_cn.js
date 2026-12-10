@@ -1,4 +1,5 @@
-document.addEventListener('DOMContentLoaded', function () {
+(function () {
+  const initTranslate = function () {
   const { defaultEncoding, translateDelay, msgToTraditionalChinese, msgToSimplifiedChinese } = GLOBAL_CONFIG.translate
   const snackbarData = GLOBAL_CONFIG.Snackbar
   let currentEncoding = defaultEncoding
@@ -119,4 +120,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   translateInitialization()
   document.addEventListener('pjax:complete', translateInitialization)
-})
+}
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initTranslate)
+  else initTranslate()
+})()

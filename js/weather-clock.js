@@ -18,6 +18,7 @@
   var timer;
   var loading = false;
   var active = true;
+  var inView = true;
 
   var lastDateKey = '';
 
@@ -39,8 +40,12 @@
   }
   function syncClock() {
     clearInterval(timer);
-    updateTime();
-    if (!document.hidden) timer = setInterval(updateTime, 1000);
+    if (!document.hidden && active && inView) {
+      updateTime();
+      timer = setInterval(updateTime, 1000);
+    } else if (inView) {
+      updateTime();
+    }
   }
   function description(code) {
     if (code === 0) return '晴';
@@ -155,6 +160,15 @@
     syncClock();
     if (event.persisted) loadWeather(false);
   });
+  if (typeof IntersectionObserver === 'function') {
+    new IntersectionObserver(function (entries) {
+      var visible = entries.some(function (entry) { return entry.isIntersecting; });
+      if (visible !== inView) {
+        inView = visible;
+        syncClock();
+      }
+    }).observe(widget);
+  }
   syncClock();
   loadWeather(false);
 })();

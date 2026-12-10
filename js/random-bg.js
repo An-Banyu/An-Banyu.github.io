@@ -52,7 +52,11 @@
     image.onerror = function () { settled = true; clearTimeout(timer); }; // Keep the existing local fallback.
     image.src = url;
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true });
-  else run();
+  if (document.readyState === 'complete') run();
+  else if (typeof window.addEventListener === 'function') {
+    window.addEventListener('load', function () { setTimeout(run, 150); }, { once: true });
+  } else {
+    document.addEventListener('DOMContentLoaded', run, { once: true });
+  }
   document.addEventListener('pjax:complete', run);
 })();

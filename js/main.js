@@ -465,6 +465,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // find head position & add active class
     const $articleList = $article.querySelectorAll('h1,h2,h3,h4,h5,h6')
+    let cachedHeadTops = []
+    const refreshHeadTops = () => {
+      cachedHeadTops = Array.from($articleList, ele => ({
+        top: btf.getEleTop(ele) - 80,
+        id: ele.id ? '#' + encodeURI(ele.id) : ''
+      }))
+    }
+    refreshHeadTops()
+    let headResizeTimer = 0
+    const scheduleRefreshHeadTops = () => {
+      window.clearTimeout(headResizeTimer)
+      headResizeTimer = window.setTimeout(refreshHeadTops, 150)
+    }
+    btf.addEventListenerPjax(window, 'resize', scheduleRefreshHeadTops, { passive: true })
+    btf.addEventListenerPjax(window, 'load', refreshHeadTops, { once: true })
+
     let detectItem = ''
     const findHeadPosition = top => {
       if (top === 0) {
@@ -474,13 +490,12 @@ document.addEventListener('DOMContentLoaded', function () {
       let currentId = ''
       let currentIndex = ''
 
-      $articleList.forEach((ele, index) => {
-        if (top > btf.getEleTop(ele) - 80) {
-          const id = ele.id
-          currentId = id ? '#' + encodeURI(id) : ''
+      for (let index = 0; index < cachedHeadTops.length; index++) {
+        if (top > cachedHeadTops[index].top) {
+          currentId = cachedHeadTops[index].id
           currentIndex = index
         }
-      })
+      }
 
       if (detectItem === currentIndex) return
 
@@ -841,10 +856,14 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   const unRefreshFn = function () {
+    let adjustResizeTimer = 0
     window.addEventListener('resize', () => {
-      adjustMenu(false)
-      mobileSidebarOpen && btf.isHidden(document.getElementById('toggle-menu')) && sidebarFn.close()
-    })
+      window.clearTimeout(adjustResizeTimer)
+      adjustResizeTimer = window.setTimeout(() => {
+        adjustMenu(false)
+        mobileSidebarOpen && btf.isHidden(document.getElementById('toggle-menu')) && sidebarFn.close()
+      }, 150)
+    }, { passive: true })
 
     document.getElementById('menu-mask').addEventListener('click', e => { sidebarFn.close() })
 

@@ -5,6 +5,12 @@
   var desktop = window.matchMedia('(min-width: 993px)');
   var marker;
   var frame = 0;
+  var winHeight = window.innerHeight || 0;
+  var docHeight = 0;
+  function readMetrics() {
+    winHeight = window.innerHeight || 0;
+    docHeight = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+  }
   function backToTop() { btf.scrollToDest(0, 500); }
   function createMarker() {
     marker = document.createElement('div');
@@ -32,11 +38,11 @@
       return;
     }
     if (!marker) createMarker();
-    var height = window.innerHeight;
-    var max = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight) - height;
+    if (!docHeight) readMetrics();
+    var max = docHeight - winHeight;
     var top = window.scrollY || document.documentElement.scrollTop;
     var progress = max > 0 ? Math.max(0, Math.min(1, top / max)) : 0;
-    var length = progress * .9 * height;
+    var length = progress * .9 * winHeight;
     bar.style.display = 'block';
     bar.style.height = length + 'px';
     marker.style.top = (length - 50) + 'px';
@@ -46,9 +52,14 @@
   function schedule() {
     if (!frame) frame = requestAnimationFrame(update);
   }
+  function scheduleWithMetrics() {
+    readMetrics();
+    schedule();
+  }
   window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule, { passive: true });
-  window.addEventListener('load', schedule, { once: true });
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(schedule).observe(document.body);
+  window.addEventListener('resize', scheduleWithMetrics, { passive: true });
+  window.addEventListener('load', scheduleWithMetrics, { once: true });
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(scheduleWithMetrics).observe(document.body);
+  readMetrics();
   update();
 })();
