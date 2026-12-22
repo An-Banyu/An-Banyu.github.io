@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="硬件原理手记（一）：RC 阶跃与电容自谐振阻抗曲线">
+  <defs>
+    <linearGradient id="bg01" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#243530"/>
+      <stop offset="52%" stop-color="#2c413b"/>
+      <stop offset="100%" stop-color="#1c2a26"/>
+    </linearGradient>
+    <radialGradient id="glow01" cx="56%" cy="54%" r="52%">
+      <stop offset="0%" stop-color="#69b59c" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#1c2a26" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rcFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7ec7ae" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#7ec7ae" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vCurve" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#72b9a1"/>
+      <stop offset="48%" stop-color="#9adac3"/>
+      <stop offset="100%" stop-color="#69ae97"/>
+    </linearGradient>
+    <linearGradient id="antiCurve" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#cfa066" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="#e1b67f" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#cfa066" stop-opacity="0.72"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="800" height="600" fill="url(#bg01)"/>
+  <rect width="800" height="600" fill="url(#glow01)"/>
+
+  <!-- Subtle drafting frame -->
+  <rect x="44" y="44" width="712" height="512" rx="10" fill="none" stroke="#48675d" stroke-opacity="0.32" stroke-width="1"/>
+
+  <!-- Logarithmic-feel vertical grid & linear horizontal grid -->
+  <g stroke="#4c6c62" stroke-opacity="0.22" stroke-width="1">
+    <line x1="96" y1="84" x2="96" y2="508"/>
+    <line x1="184" y1="84" x2="184" y2="508"/>
+    <line x1="252" y1="84" x2="252" y2="508"/>
+    <line x1="306" y1="84" x2="306" y2="508"/>
+    <line x1="396" y1="84" x2="396" y2="508"/>
+    <line x1="468" y1="84" x2="468" y2="508"/>
+    <line x1="528" y1="84" x2="528" y2="508"/>
+    <line x1="618" y1="84" x2="618" y2="508"/>
+    <line x1="704" y1="84" x2="704" y2="508"/>
+
+    <line x1="88" y1="126" x2="712" y2="126"/>
+    <line x1="88" y1="202" x2="712" y2="202"/>
+    <line x1="88" y1="278" x2="712" y2="278"/>
+    <line x1="88" y1="354" x2="712" y2="354"/>
+    <line x1="88" y1="430" x2="712" y2="430"/>
+    <line x1="88" y1="506" x2="712" y2="506"/>
+  </g>
+
+  <!-- Corner registration ticks -->
+  <g stroke="#79bda5" stroke-opacity="0.48" stroke-width="1.5" stroke-linecap="round">
+    <path d="M56 72 V56 H72"/>
+    <path d="M728 56 H744 V72"/>
+    <path d="M56 528 V544 H72"/>
+    <path d="M728 544 H744 V528"/>
+  </g>
+
+  <!-- Background motif: RC exponential step response (1 - e^-t/tau) -->
+  <line x1="96" y1="172" x2="416" y2="172" stroke="#7ec7ae" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="5 6"/>
+  <path d="M96 476 C132 292, 204 198, 412 175 L412 476 Z" fill="url(#rcFill)"/>
+  <path d="M96 476 C132 292, 204 198, 412 175" fill="none" stroke="#85ccb4" stroke-opacity="0.52" stroke-width="2" stroke-linecap="round"/>
+  <!-- 1-tau tangent guide -->
+  <line x1="96" y1="476" x2="174" y2="172" stroke="#85ccb4" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <circle cx="174" cy="282" r="4" fill="#85ccb4" fill-opacity="0.72"/>
+
+  <!-- Secondary monomer impedance V-curve (dashed C2) -->
+  <path d="M358 148 L576 418 Q594 440 612 418 L704 304" fill="none" stroke="#8ab8a8" stroke-opacity="0.34" stroke-width="1.8" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Primary monomer impedance V-curve (C1 SRF valley) -->
+  <path d="M120 132 L368 418 Q396 450 424 418 L660 152" fill="none" stroke="url(#vCurve)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Parallel anti-resonance peak curve arching between C1 and C2 valleys -->
+  <path d="M396 436 C446 426, 476 226, 514 226 C552 226, 562 426, 594 432 C618 436, 650 388, 704 322" fill="none" stroke="url(#antiCurve)" stroke-width="2.8" stroke-linecap="round"/>
+
+  <!-- Subtle vertical reference drops for SRF & anti-resonance -->
+  <line x1="396" y1="436" x2="396" y2="506" stroke="#9adac3" stroke-opacity="0.38" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <line x1="514" y1="226" x2="514" y2="506" stroke="#e1b67f" stroke-opacity="0.34" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <line x1="594" y1="432" x2="594" y2="506" stroke="#9adac3" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="3 4"/>
+
+  <!-- Key physics nodes -->
+  <!-- C1 SRF valley -->
+  <circle cx="396" cy="436" r="18" fill="#9adac3" fill-opacity="0.1"/>
+  <circle cx="396" cy="436" r="9.5" fill="none" stroke="#9adac3" stroke-opacity="0.55" stroke-width="1.4"/>
+  <circle cx="396" cy="436" r="4.5" fill="#b4ebd6"/>
+
+  <!-- Anti-resonance peak -->
+  <circle cx="514" cy="226" r="20" fill="#e1b67f" fill-opacity="0.12"/>
+  <circle cx="514" cy="226" r="10.5" fill="none" stroke="#e1b67f" stroke-opacity="0.6" stroke-width="1.4"/>
+  <circle cx="514" cy="226" r="4.8" fill="#ecc796"/>
+
+  <!-- C2 SRF valley -->
+  <circle cx="594" cy="432" r="12" fill="#8ab8a8" fill-opacity="0.1"/>
+  <circle cx="594" cy="432" r="4" fill="#9adac3" fill-opacity="0.85"/>
+
+  <!-- Minimalist schematic symbol whisper (R-L-C series geometry, bottom-left accent) -->
+  <g transform="translate(116, 488)" stroke="#7dbda7" stroke-opacity="0.45" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="0" y1="0" x2="18" y2="0"/>
+    <polyline points="18,0 22,-6 28,6 34,-6 40,6 44,0"/>
+    <line x1="44" y1="0" x2="60" y2="0"/>
+    <path d="M60 0 A5 5 0 0 1 70 0 A5 5 0 0 1 80 0 A5 5 0 0 1 90 0"/>
+    <line x1="90" y1="0" x2="108" y2="0"/>
+    <line x1="108" y1="-9" x2="108" y2="9"/>
+    <line x1="115" y1="-9" x2="115" y2="9"/>
+    <line x1="115" y1="0" x2="134" y2="0"/>
+  </g>
+</svg>

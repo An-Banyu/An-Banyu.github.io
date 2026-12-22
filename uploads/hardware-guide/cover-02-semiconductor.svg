@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="硬件原理手记（二）：半桥开关边沿与米勒寄生导通波形">
+  <defs>
+    <linearGradient id="bg02" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22322d"/>
+      <stop offset="50%" stop-color="#2b3f39"/>
+      <stop offset="100%" stop-color="#1b2824"/>
+    </linearGradient>
+    <radialGradient id="glow02" cx="48%" cy="48%" r="54%">
+      <stop offset="0%" stop-color="#69b59c" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#1b2824" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glitchGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#dd9371" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#dd9371" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="swFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#79c2a9" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#79c2a9" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glitchStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c98b68"/>
+      <stop offset="45%" stop-color="#e3a07d"/>
+      <stop offset="100%" stop-color="#ba7e5d"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="800" height="600" fill="url(#bg02)"/>
+  <rect width="800" height="600" fill="url(#glow02)"/>
+
+  <!-- Subtle drafting frame -->
+  <rect x="44" y="44" width="712" height="512" rx="10" fill="none" stroke="#48675d" stroke-opacity="0.32" stroke-width="1"/>
+
+  <!-- Oscilloscope graticule -->
+  <g stroke="#4c6c62" stroke-opacity="0.22" stroke-width="1">
+    <line x1="100" y1="88" x2="100" y2="512"/>
+    <line x1="175" y1="88" x2="175" y2="512"/>
+    <line x1="250" y1="88" x2="250" y2="512"/>
+    <line x1="325" y1="88" x2="325" y2="512"/>
+    <line x1="400" y1="88" x2="400" y2="512"/>
+    <line x1="475" y1="88" x2="475" y2="512"/>
+    <line x1="550" y1="88" x2="550" y2="512"/>
+    <line x1="625" y1="88" x2="625" y2="512"/>
+    <line x1="700" y1="88" x2="700" y2="512"/>
+
+    <line x1="88" y1="128" x2="712" y2="128"/>
+    <line x1="88" y1="204" x2="712" y2="204"/>
+    <line x1="88" y1="280" x2="712" y2="280"/>
+    <line x1="88" y1="356" x2="712" y2="356"/>
+    <line x1="88" y1="432" x2="712" y2="432"/>
+    <line x1="88" y1="508" x2="712" y2="508"/>
+  </g>
+
+  <!-- Corner registration ticks -->
+  <g stroke="#79bda5" stroke-opacity="0.48" stroke-width="1.5" stroke-linecap="round">
+    <path d="M56 72 V56 H72"/>
+    <path d="M728 56 H744 V72"/>
+    <path d="M56 528 V544 H72"/>
+    <path d="M728 544 H744 V528"/>
+  </g>
+
+  <!-- dv/dt active edge band -->
+  <rect x="290" y="96" width="84" height="412" fill="#7ec7ae" fill-opacity="0.055"/>
+  <line x1="290" y1="96" x2="290" y2="508" stroke="#7ec7ae" stroke-opacity="0.24" stroke-width="1" stroke-dasharray="4 5"/>
+  <line x1="374" y1="96" x2="374" y2="508" stroke="#7ec7ae" stroke-opacity="0.24" stroke-width="1" stroke-dasharray="4 5"/>
+
+  <!-- Subtle background motif: upper-gate Miller plateau charging curve -->
+  <path d="M100 310 L144 310 C172 310, 198 258, 232 246 L360 246 C394 246, 424 198, 474 188 L700 188" fill="none" stroke="#85bca8" stroke-opacity="0.28" stroke-width="1.8" stroke-dasharray="6 6" stroke-linecap="round"/>
+
+  <!-- Track 1: Half-bridge switch node Vsw(t) steep rising edge + damped ringing -->
+  <path d="M100 296 L286 296 C294 296, 298 290, 304 272 L364 146 C370 132, 376 122, 384 128 C392 134, 398 148, 408 144 C418 140, 424 132, 434 137 C444 142, 452 136, 464 138 L700 138 L700 296 Z" fill="url(#swFill)"/>
+  <path d="M100 296 L286 296 C294 296, 298 290, 304 272 L364 146 C370 132, 376 122, 384 128 C392 134, 398 148, 408 144 C418 140, 424 132, 434 137 C444 142, 452 136, 464 138 L700 138" fill="none" stroke="#83cbb3" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- VGS(th) threshold dashed line -->
+  <line x1="100" y1="382" x2="700" y2="382" stroke="#df9975" stroke-opacity="0.62" stroke-width="1.6" stroke-dasharray="7 6"/>
+
+  <!-- Track 2a: Miller-clamped safe Vgs(t) low-ripple curve -->
+  <path d="M100 494 L290 494 C312 492, 344 452, 374 446 C418 446, 456 488, 536 493 L700 494" fill="none" stroke="#8dd5bc" stroke-opacity="0.82" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Track 2b: Unclamped parasitic Miller dv/dt Vgs(t) glitch exceeding Vth -->
+  <ellipse cx="374" cy="336" rx="56" ry="52" fill="url(#glitchGlow)"/>
+  <path d="M100 494 L290 494 C314 490, 342 356, 374 336 C414 342, 464 468, 566 491 L700 494" fill="none" stroke="url(#glitchStroke)" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Key nodes -->
+  <!-- Glitch peak -->
+  <circle cx="374" cy="336" r="18" fill="#e3a07d" fill-opacity="0.14"/>
+  <circle cx="374" cy="336" r="9.5" fill="none" stroke="#e3a07d" stroke-opacity="0.68" stroke-width="1.4"/>
+  <circle cx="374" cy="336" r="4.6" fill="#f0b696"/>
+
+  <!-- Clamped peak -->
+  <circle cx="374" cy="446" r="10" fill="#8dd5bc" fill-opacity="0.14"/>
+  <circle cx="374" cy="446" r="4" fill="#a8e8d2"/>
+
+  <!-- Vsw ringing crest -->
+  <circle cx="376" cy="126" r="12" fill="#83cbb3" fill-opacity="0.14"/>
+  <circle cx="376" cy="126" r="4.2" fill="#b4ebd6"/>
+
+  <!-- Minimalist schematic symbol whisper (MOSFET gate-drain Cgd coupling motif, bottom-right) -->
+  <g transform="translate(592, 468)" stroke="#7dbda7" stroke-opacity="0.46" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Gate vertical bar -->
+    <line x1="0" y1="12" x2="18" y2="12"/>
+    <line x1="18" y1="-6" x2="18" y2="28"/>
+    <!-- Channel segments -->
+    <line x1="25" y1="-6" x2="25" y2="2"/>
+    <line x1="25" y1="7" x2="25" y2="15"/>
+    <line x1="25" y1="20" x2="25" y2="28"/>
+    <!-- Drain & Source leads -->
+    <polyline points="25,-2 44,-2 44,-16"/>
+    <polyline points="25,24 44,24 44,36"/>
+    <polyline points="25,11 44,11 44,24"/>
+    <!-- Tiny Cgd capacitor whisper -->
+    <path d="M12 12 V-10 H24" stroke="#df9975" stroke-opacity="0.58"/>
+    <line x1="24" y1="-16" x2="24" y2="-4" stroke="#df9975" stroke-opacity="0.58"/>
+    <line x1="30" y1="-16" x2="30" y2="-4" stroke="#df9975" stroke-opacity="0.58"/>
+    <path d="M30 -10 H44" stroke="#df9975" stroke-opacity="0.58"/>
+  </g>
+</svg>
