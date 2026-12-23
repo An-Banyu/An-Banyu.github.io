@@ -186,42 +186,137 @@ const btf = {
       Array.from(ele).forEach(i => {
         if (i.parentNode.tagName !== 'A') {
           const dataSrc = i.dataset.lazySrc || i.src
-          const dataCaption = i.title || i.alt || ''
+          const fig = typeof i.closest === 'function' ? i.closest('figure') : null
+          const figCap = fig && fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent.trim() : ''
+          const dataCaption = figCap || i.title || i.alt || ''
           btf.wrap(i, 'a', { href: dataSrc, 'data-fancybox': 'gallery', 'data-caption': dataCaption, 'data-thumb': dataSrc })
         }
       })
 
-      if (!window.fancyboxRun && typeof Fancybox !== 'undefined') {
-        Fancybox.bind('[data-fancybox]', {
-          Hash: false,
-          Thumbs: {
-            showOnStart: false
-          },
-          Images: {
-            Panzoom: {
-              maxScale: 4
+      const bindFancyboxIfReady = () => {
+        if (!window.fancyboxRun && typeof Fancybox !== 'undefined') {
+          Fancybox.bind('[data-fancybox]', {
+            Hash: false,
+            Thumbs: {
+              showOnStart: false
+            },
+            Images: {
+              Panzoom: {
+                maxScale: 4
+              }
+            },
+            Carousel: {
+              transition: 'slide'
+            },
+            Toolbar: {
+              display: {
+                left: ['infobar'],
+                middle: [
+                  'zoomIn',
+                  'zoomOut',
+                  'toggle1to1',
+                  'rotateCCW',
+                  'rotateCW',
+                  'flipX',
+                  'flipY'
+                ],
+                right: ['slideshow', 'thumbs', 'close']
+              }
             }
-          },
-          Carousel: {
-            transition: 'slide'
-          },
-          Toolbar: {
-            display: {
-              left: ['infobar'],
-              middle: [
-                'zoomIn',
-                'zoomOut',
-                'toggle1to1',
-                'rotateCCW',
-                'rotateCW',
-                'flipX',
-                'flipY'
-              ],
-              right: ['slideshow', 'thumbs', 'close']
+          })
+          window.fancyboxRun = true
+          return true
+        }
+        return Boolean(window.fancyboxRun)
+      }
+
+      bindFancyboxIfReady()
+
+      // Self-contained fallback modal if Fancybox CDN fails/lags, preventing raw image navigation without a close button.
+      if (!window.__anbanyuLightboxFallbackBound) {
+        window.__anbanyuLightboxFallbackBound = true
+        const openFallbackModal = (src, caption) => {
+          const existing = document.getElementById('anbanyu-lightbox-fallback')
+          if (existing) existing.remove()
+          const overlay = document.createElement('div')
+          overlay.id = 'anbanyu-lightbox-fallback'
+          overlay.setAttribute('role', 'dialog')
+          overlay.setAttribute('aria-modal', 'true')
+          overlay.setAttribute('aria-label', '图片放大预览')
+          overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,20,18,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 20px 24px;box-sizing:border-box;backdrop-filter:blur(4px);'
+
+          const closeBtn = document.createElement('button')
+          closeBtn.type = 'button'
+          closeBtn.setAttribute('aria-label', '关闭大图预览')
+          closeBtn.innerHTML = '<span style="font-size:20px;line-height:1">×</span><span>关闭</span>'
+          closeBtn.style.cssText = 'position:fixed;top:14px;right:18px;z-index:100000;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:rgba(32,42,38,0.92);color:#f3f7f4;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.35);'
+
+          const stage = document.createElement('div')
+          stage.style.cssText = 'max-width:96vw;max-height:78vh;overflow:auto;display:flex;align-items:center;justify-content:center;'
+
+          const img = document.createElement('img')
+          img.src = src
+          img.alt = caption || ''
+          let zoomed = false
+          img.style.cssText = 'max-width:94vw;max-height:76vh;width:auto;height:auto;object-fit:contain;background:#fff;padding:8px;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,0.45);cursor:zoom-in;transition:transform 0.18s ease;'
+          img.addEventListener('click', ev => {
+            ev.stopPropagation()
+            zoomed = !zoomed
+            if (zoomed) {
+              img.style.maxWidth = 'none'
+              img.style.maxHeight = 'none'
+              img.style.width = 'min(1680px, 175vw)'
+              img.style.cursor = 'zoom-out'
+            } else {
+              img.style.maxWidth = '94vw'
+              img.style.maxHeight = '76vh'
+              img.style.width = 'auto'
+              img.style.cursor = 'zoom-in'
             }
+          })
+          stage.appendChild(img)
+          overlay.appendChild(closeBtn)
+          overlay.appendChild(stage)
+
+          if (caption) {
+            const cap = document.createElement('div')
+            cap.textContent = caption
+            cap.style.cssText = 'margin-top:12px;max-width:860px;max-height:11vh;overflow:auto;color:#d7e2dc;font-size:13px;line-height:1.65;text-align:center;padding:0 12px;'
+            overlay.appendChild(cap)
           }
+
+          const prevOverflow = document.documentElement.style.overflow
+          document.documentElement.style.overflow = 'hidden'
+          const close = () => {
+            document.documentElement.style.overflow = prevOverflow
+            document.removeEventListener('keydown', onKey)
+            overlay.remove()
+          }
+          const onKey = ev => {
+            if (ev.key === 'Escape') close()
+          }
+          closeBtn.addEventListener('click', ev => {
+            ev.stopPropagation()
+            close()
+          })
+          overlay.addEventListener('click', ev => {
+            if (ev.target === overlay || ev.target === stage) close()
+          })
+          document.addEventListener('keydown', onKey)
+          document.body.appendChild(overlay)
+          closeBtn.focus()
+        }
+
+        document.addEventListener('click', ev => {
+          const anchor = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('a[data-fancybox]') : null
+          if (!anchor) return
+          if (typeof Fancybox !== 'undefined') {
+            if (!window.fancyboxRun) bindFancyboxIfReady()
+            return
+          }
+          ev.preventDefault()
+          openFallbackModal(anchor.getAttribute('href') || '', anchor.getAttribute('data-caption') || '')
         })
-        window.fancyboxRun = true
       }
     }
   },

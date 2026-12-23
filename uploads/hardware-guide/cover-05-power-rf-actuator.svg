@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="硬件原理手记（五）：2.4GHz 射频回波损耗谐振谷与感性退磁衰减波形">
+  <defs>
+    <linearGradient id="bg05" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22322d"/>
+      <stop offset="50%" stop-color="#2b403a"/>
+      <stop offset="100%" stop-color="#1a2824"/>
+    </linearGradient>
+    <radialGradient id="glow05" cx="52%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#69b59c" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#1a2824" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="s11Fill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#83cbb3" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#83cbb3" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="fastDecay" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9adac3"/>
+      <stop offset="100%" stop-color="#72b9a1"/>
+    </linearGradient>
+    <linearGradient id="slowDecay" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e3a07d" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#c98b68" stop-opacity="0.65"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="800" height="600" fill="url(#bg05)"/>
+  <rect width="800" height="600" fill="url(#glow05)"/>
+
+  <!-- Subtle drafting frame -->
+  <rect x="44" y="44" width="712" height="512" rx="10" fill="none" stroke="#48675d" stroke-opacity="0.32" stroke-width="1"/>
+
+  <!-- VNA / Oscilloscope graticule -->
+  <g stroke="#4c6c62" stroke-opacity="0.22" stroke-width="1">
+    <line x1="100" y1="88" x2="100" y2="512"/>
+    <line x1="175" y1="88" x2="175" y2="512"/>
+    <line x1="250" y1="88" x2="250" y2="512"/>
+    <line x1="325" y1="88" x2="325" y2="512"/>
+    <line x1="400" y1="88" x2="400" y2="512"/>
+    <line x1="475" y1="88" x2="475" y2="512"/>
+    <line x1="550" y1="88" x2="550" y2="512"/>
+    <line x1="625" y1="88" x2="625" y2="512"/>
+    <line x1="700" y1="88" x2="700" y2="512"/>
+
+    <line x1="88" y1="128" x2="712" y2="128"/>
+    <line x1="88" y1="204" x2="712" y2="204"/>
+    <line x1="88" y1="280" x2="712" y2="280"/>
+    <line x1="88" y1="356" x2="712" y2="356"/>
+    <line x1="88" y1="432" x2="712" y2="432"/>
+    <line x1="88" y1="508" x2="712" y2="508"/>
+  </g>
+
+  <!-- Corner registration ticks -->
+  <g stroke="#79bda5" stroke-opacity="0.48" stroke-width="1.5" stroke-linecap="round">
+    <path d="M56 72 V56 H72"/>
+    <path d="M728 56 H744 V72"/>
+    <path d="M56 528 V544 H72"/>
+    <path d="M728 544 H744 V528"/>
+  </g>
+
+  <!-- Upper motif: 2.4 GHz S11 Return Loss resonant notch -->
+  <!-- -10 dB matching threshold line -->
+  <line x1="100" y1="204" x2="700" y2="204" stroke="#9adac3" stroke-opacity="0.34" stroke-width="1.3" stroke-dasharray="6 5"/>
+
+  <!-- Poorly matched detuned S11 (amber dashed, shallow -3 dB dip) -->
+  <path d="M100 120 C196 122, 268 128, 332 152 C356 160, 384 134, 456 124 L700 120" fill="none" stroke="#e1b67f" stroke-opacity="0.68" stroke-width="2.2" stroke-dasharray="6 5" stroke-linecap="round"/>
+
+  <!-- Tuned pi-matched S11 deep resonant notch at 2.44 GHz -->
+  <path d="M100 120 C248 122, 344 126, 396 168 C428 194, 444 304, 464 304 C484 304, 500 194, 532 168 C584 126, 646 122, 700 120 Z" fill="url(#s11Fill)"/>
+  <path d="M100 120 C248 122, 344 126, 396 168 C428 194, 444 304, 464 304 C484 304, 500 194, 532 168 C584 126, 646 122, 700 120" fill="none" stroke="#83cbb3" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Vertical resonant center guide -->
+  <line x1="464" y1="120" x2="464" y2="304" stroke="#9adac3" stroke-opacity="0.36" stroke-width="1.2" stroke-dasharray="3 4"/>
+
+  <!-- Lower motif: Inductive actuator turn-off demagnetization current curves -->
+  <!-- Zero-current baseline -->
+  <line x1="100" y1="496" x2="700" y2="496" stroke="#7ec7ae" stroke-opacity="0.28" stroke-width="1.2"/>
+
+  <!-- Single-diode slow exponential decay tail (coral-amber) -->
+  <path d="M100 366 L192 366 C256 382, 358 438, 496 472 C572 488, 636 494, 700 496" fill="none" stroke="url(#slowDecay)" stroke-width="2.6" stroke-dasharray="7 5" stroke-linecap="round"/>
+
+  <!-- Zener/TVS fast clamped linear-like decay (bright mint) -->
+  <path d="M100 366 L192 366 C224 396, 256 446, 294 496 L700 496" fill="none" stroke="url(#fastDecay)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Turn-off trigger vertical guide -->
+  <line x1="192" y1="340" x2="192" y2="496" stroke="#85ccb4" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="3 4"/>
+
+  <!-- Key physics nodes -->
+  <!-- Tuned S11 notch minimum -->
+  <circle cx="464" cy="304" r="20" fill="#9adac3" fill-opacity="0.12"/>
+  <circle cx="464" cy="304" r="10" fill="none" stroke="#9adac3" stroke-opacity="0.62" stroke-width="1.4"/>
+  <circle cx="464" cy="304" r="4.6" fill="#b4ebd6"/>
+
+  <!-- Poorly matched detuned shallow dip -->
+  <circle cx="336" cy="154" r="13" fill="#e1b67f" fill-opacity="0.14"/>
+  <circle cx="336" cy="154" r="4" fill="#ecc796"/>
+
+  <!-- Fast demagnetization zero-crossing node -->
+  <circle cx="294" cy="496" r="14" fill="#8dd5bc" fill-opacity="0.14"/>
+  <circle cx="294" cy="496" r="7.5" fill="none" stroke="#8dd5bc" stroke-opacity="0.58" stroke-width="1.3"/>
+  <circle cx="294" cy="496" r="4.2" fill="#b4ebd6"/>
+
+  <!-- Turn-off knee -->
+  <circle cx="192" cy="366" r="10" fill="#8dd5bc" fill-opacity="0.14"/>
+  <circle cx="192" cy="366" r="4" fill="#b4ebd6"/>
+
+  <!-- Minimalist schematic symbol whisper 1: Meander PCB Antenna (top-right) -->
+  <g transform="translate(596, 152)" stroke="#7dbda7" stroke-opacity="0.42" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="0,34 14,34 14,0 28,0 28,28 42,28 42,0 56,0 56,28 70,28 70,0 84,0 84,34"/>
+    <line x1="-6" y1="42" x2="90" y2="42" stroke="#df9975" stroke-opacity="0.4" stroke-dasharray="3 4"/>
+  </g>
+
+  <!-- Minimalist schematic symbol whisper 2: Inductive Coil + Zener/Diode Clamp (bottom-right) -->
+  <g transform="translate(572, 434)" stroke="#7dbda7" stroke-opacity="0.46" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Coil -->
+    <line x1="0" y1="22" x2="14" y2="22"/>
+    <path d="M14 22 A6 6 0 0 1 26 22 A6 6 0 0 1 38 22 A6 6 0 0 1 50 22 A6 6 0 0 1 62 22"/>
+    <line x1="62" y1="22" x2="78" y2="22"/>
+    <!-- Parallel anti-series Diode + Zener clamp branch -->
+    <polyline points="8,22 8,0 24,0" stroke="#e1b67f" stroke-opacity="0.62"/>
+    <polygon points="24,-5 24,5 33,0" stroke="#e1b67f" stroke-opacity="0.62"/>
+    <line x1="33" y1="-5" x2="33" y2="5" stroke="#e1b67f" stroke-opacity="0.62"/>
+    <line x1="33" y1="0" x2="46" y2="0" stroke="#e1b67f" stroke-opacity="0.62"/>
+    <polygon points="55,-5 55,5 46,0" stroke="#e1b67f" stroke-opacity="0.62"/>
+    <polyline points="44,-6 46,-4 46,4 48,6" stroke="#e1b67f" stroke-opacity="0.62"/>
+    <polyline points="55,0 70,0 70,22" stroke="#e1b67f" stroke-opacity="0.62"/>
+  </g>
+</svg>

@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="硬件原理手记（七）：示波器探头地线谐振伪振铃与限流软上电轨曲线">
+  <defs>
+    <linearGradient id="bg07" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22332e"/>
+      <stop offset="50%" stop-color="#2a3f39"/>
+      <stop offset="100%" stop-color="#192723"/>
+    </linearGradient>
+    <radialGradient id="glow07" cx="50%" cy="48%" r="54%">
+      <stop offset="0%" stop-color="#69b59c" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#192723" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="probeGlow07" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e3a07d" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#e3a07d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rampFill07" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7ec7ae" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#7ec7ae" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="artifactStroke07" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#cf926e"/>
+      <stop offset="45%" stop-color="#e8a784"/>
+      <stop offset="100%" stop-color="#c48765"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="800" height="600" fill="url(#bg07)"/>
+  <rect width="800" height="600" fill="url(#glow07)"/>
+
+  <!-- Subtle drafting frame -->
+  <rect x="44" y="44" width="712" height="512" rx="10" fill="none" stroke="#48675d" stroke-opacity="0.32" stroke-width="1"/>
+
+  <!-- Oscilloscope graticule -->
+  <g stroke="#4c6c62" stroke-opacity="0.22" stroke-width="1">
+    <line x1="100" y1="88" x2="100" y2="512"/>
+    <line x1="175" y1="88" x2="175" y2="512"/>
+    <line x1="250" y1="88" x2="250" y2="512"/>
+    <line x1="325" y1="88" x2="325" y2="512"/>
+    <line x1="400" y1="88" x2="400" y2="512"/>
+    <line x1="475" y1="88" x2="475" y2="512"/>
+    <line x1="550" y1="88" x2="550" y2="512"/>
+    <line x1="625" y1="88" x2="625" y2="512"/>
+    <line x1="700" y1="88" x2="700" y2="512"/>
+
+    <line x1="88" y1="128" x2="712" y2="128"/>
+    <line x1="88" y1="204" x2="712" y2="204"/>
+    <line x1="88" y1="280" x2="712" y2="280"/>
+    <line x1="88" y1="356" x2="712" y2="356"/>
+    <line x1="88" y1="432" x2="712" y2="432"/>
+    <line x1="88" y1="508" x2="712" y2="508"/>
+  </g>
+
+  <!-- Corner registration ticks -->
+  <g stroke="#79bda5" stroke-opacity="0.48" stroke-width="1.5" stroke-linecap="round">
+    <path d="M56 72 V56 H72"/>
+    <path d="M728 56 H744 V72"/>
+    <path d="M56 528 V544 H72"/>
+    <path d="M728 544 H744 V528"/>
+  </g>
+
+  <!-- Upper track: Alligator-clip 45 MHz ground-lead resonance vs ground-spring true ripple -->
+  <line x1="100" y1="204" x2="700" y2="204" stroke="#85ccb4" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="5 6"/>
+
+  <!-- Long ground-lead high-Q spurious ringing bursts (coral-amber) -->
+  <ellipse cx="290" cy="148" rx="58" ry="44" fill="url(#probeGlow07)"/>
+  <path d="M100 204 L244 204 C252 204, 256 170, 262 146 C268 122, 274 268, 282 260 C290 252, 296 116, 304 128 C312 140, 318 256, 328 244 C338 232, 346 154, 356 164 C366 174, 374 234, 386 226 C398 218, 408 182, 420 190 C432 198, 444 214, 460 206 C476 200, 496 205, 520 204 L700 204" fill="none" stroke="url(#artifactStroke07)" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Short ground-spring clean true buck ripple (mint) -->
+  <path d="M100 210 L175 198 L250 210 C258 210, 264 190, 270 192 C276 194, 282 208, 294 204 L375 198 L450 210 L525 198 L600 210 L675 198 L700 202" fill="none" stroke="#8dd5bc" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Lower track: Current-limited bench bring-up ramp (CC -> CV) vs shorted hiccup rail -->
+  <!-- CC charging window band -->
+  <rect x="160" y="348" width="186" height="156" fill="#7ec7ae" fill-opacity="0.055"/>
+  <line x1="160" y1="348" x2="160" y2="504" stroke="#7ec7ae" stroke-opacity="0.26" stroke-width="1.1" stroke-dasharray="4 5"/>
+  <line x1="346" y1="348" x2="346" y2="504" stroke="#7ec7ae" stroke-opacity="0.26" stroke-width="1.1" stroke-dasharray="4 5"/>
+
+  <!-- UVLO / PGOOD threshold line -->
+  <line x1="100" y1="396" x2="700" y2="396" stroke="#9adac3" stroke-opacity="0.34" stroke-width="1.2" stroke-dasharray="5 5"/>
+
+  <!-- Healthy CC linear capacitor charge -> CV regulation plateau (mint) -->
+  <path d="M100 494 L160 494 L334 368 C342 362, 352 360, 368 360 L700 360 L700 494 Z" fill="url(#rampFill07)"/>
+  <path d="M100 494 L160 494 L334 368 C342 362, 352 360, 368 360 L700 360" fill="none" stroke="#83cbb3" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Current-limited hiccup / short-circuit clamped low rail (amber dashed) -->
+  <path d="M100 494 L160 494 L224 446 L236 488 L302 488 L366 446 L378 488 L446 488 L510 446 L522 488 L700 488" fill="none" stroke="#e1b67f" stroke-opacity="0.72" stroke-width="2.3" stroke-dasharray="6 5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Key physics nodes -->
+  <!-- Spurious alligator-clip resonance peak -->
+  <circle cx="304" cy="128" r="18" fill="#e8a784" fill-opacity="0.14"/>
+  <circle cx="304" cy="128" r="9.5" fill="none" stroke="#e8a784" stroke-opacity="0.65" stroke-width="1.4"/>
+  <circle cx="304" cy="128" r="4.5" fill="#f3be9f"/>
+
+  <!-- Ground-spring true switching edge -->
+  <circle cx="270" cy="192" r="11" fill="#8dd5bc" fill-opacity="0.14"/>
+  <circle cx="270" cy="192" r="4" fill="#b4ebd6"/>
+
+  <!-- CC-to-CV transition knee -->
+  <circle cx="346" cy="362" r="18" fill="#9adac3" fill-opacity="0.12"/>
+  <circle cx="346" cy="362" r="9.5" fill="none" stroke="#9adac3" stroke-opacity="0.62" stroke-width="1.4"/>
+  <circle cx="346" cy="362" r="4.5" fill="#b4ebd6"/>
+
+  <!-- Hiccup trip peak -->
+  <circle cx="224" cy="446" r="12" fill="#e1b67f" fill-opacity="0.16"/>
+  <circle cx="224" cy="446" r="4.2" fill="#ecc796"/>
+
+  <!-- Minimalist schematic symbol whisper 1: QFN segmented 2x2 paste stencil pad (top-right) -->
+  <g transform="translate(604, 102)" stroke="#7dbda7" stroke-opacity="0.42" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="0" y="0" width="56" height="56" rx="3"/>
+    <!-- 2x2 segmented stencil aperture windows -->
+    <rect x="11" y="11" width="14" height="14" rx="1.5" stroke="#e1b67f" stroke-opacity="0.58"/>
+    <rect x="31" y="11" width="14" height="14" rx="1.5" stroke="#e1b67f" stroke-opacity="0.58"/>
+    <rect x="11" y="31" width="14" height="14" rx="1.5" stroke="#e1b67f" stroke-opacity="0.58"/>
+    <rect x="31" y="31" width="14" height="14" rx="1.5" stroke="#e1b67f" stroke-opacity="0.58"/>
+    <!-- Perimeter QFN pads -->
+    <line x1="14" y1="-5" x2="14" y2="0"/><line x1="28" y1="-5" x2="28" y2="0"/><line x1="42" y1="-5" x2="42" y2="0"/>
+    <line x1="14" y1="56" x2="14" y2="61"/><line x1="28" y1="56" x2="28" y2="61"/><line x1="42" y1="56" x2="42" y2="61"/>
+    <line x1="-5" y1="14" x2="0" y2="14"/><line x1="-5" y1="28" x2="0" y2="28"/><line x1="-5" y1="42" x2="0" y2="42"/>
+    <line x1="56" y1="14" x2="61" y2="14"/><line x1="56" y1="28" x2="61" y2="28"/><line x1="56" y1="42" x2="61" y2="42"/>
+  </g>
+
+  <!-- Minimalist schematic symbol whisper 2: Oscilloscope probe tip + ground spring (bottom-right) -->
+  <g transform="translate(576, 446)" stroke="#7dbda7" stroke-opacity="0.46" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Probe body -->
+    <polygon points="88,4 48,18 48,30 88,44"/>
+    <!-- Needle tip -->
+    <line x1="48" y1="24" x2="16" y2="24"/>
+    <circle cx="14" cy="24" r="2.2" fill="#9adac3"/>
+    <!-- Short coiled ground spring -->
+    <path d="M52 30 C44 40, 34 40, 26 36 C20 34, 16 38, 14 42" stroke="#e1b67f" stroke-opacity="0.66"/>
+    <circle cx="14" cy="42" r="2.2" stroke="#e1b67f" stroke-opacity="0.66"/>
+  </g>
+</svg>
