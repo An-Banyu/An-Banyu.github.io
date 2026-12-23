@@ -5,7 +5,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const key = 'anbanyu.smooth-scroll.enabled.v1';
   const button = document.getElementById('smooth-scroll-toggle');
-  const nested = 'input,textarea,select,[contenteditable],pre,.table-wrap,.toc-content,#local-search,.search-dialog,.fancybox__container,#post-comment';
+  const nested = 'input,textarea,select,[contenteditable],pre,.table-wrap,.toc-content,.hw-series-list,#local-search,.search-dialog,.fancybox__container,#post-comment';
   let enabled = true;
   try { enabled = localStorage.getItem(key) !== 'false'; } catch (_) {}
   let engine = null;
